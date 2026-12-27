@@ -423,16 +423,24 @@ const Match = (() => {
   function again() { const o = st, E = o.day ? build(o.n, o.seed, o.o || 0) : build(o.n); if (o.day) { E.base = o.base; E.day = o.day; } E.tries = o.tries + 1; E.mv = E.all = E.base + EXTRA[o.lv] * E.tries; start(E); }
   function choose(i) { if (sel >= 0 && grid[sel]) grid[sel].up = 0; sel = i; const o = grid[i]; if (o) { o.up = SOFT ? 0 : .05; hear('lift', .8, i % W); if (!SOFT) spring(o, performance.now(), -.07, 220); } draw(performance.now()); }
 
-  /* quiet moments: a cat blinks now and then, and after a while two cats nod at each other */
-  function calmDown() { clearTimeout(quiet); clearTimeout(blinkT); clearTimeout(gleamT); if (nod) { nod.forEach(o => { o.dx = o.dy = 0; }); nod = null; } }
-  function wait() { calmDown(); if (!on() || busy || st.over) return; quiet = setTimeout(() => { if (free4()) hint(true); wait2(); }, [8000, 9000, 14000, 20000][st.lv]); blink(); if (st.p.some(Boolean)) gleam(); }
-  const free4 = () => on() && !CatMap.on() && cardEl.hidden && !busy && !st.over && sel < 0 && !press && !document.hidden && !document.querySelector('.pane:not([hidden])'), wait2 = () => { quiet = setTimeout(() => { if (free4()) hint(true); wait2(); }, 11000); };
-  let gleamT = 0; function gleam() { if (SOFT) return; clearTimeout(gleamT); gleamT = setTimeout(() => { if (free4()) grid.forEach((o, i) => { if (!o?.p) return; const t = performance.now() + (i % W + Math.floor(i / W)) * 25; o.mid = 1; job(t, 640, u => { const k = Math.sin(Math.PI * u); o.lit = .55 * k; o.sx = o.sy = 1 + .09 * k; }, () => { o.sx = o.sy = 1; o.lit = o.mid = 0; }); }); gleam(); }, 2600); } // special cats shine a little, so nobody forgets them
+  /* quiet moments: a cat blinks now and then. After a while the cats of ONE possible move glow and bounce together, the same ones each time, until something is touched (the user's wish; the special cats themselves stay still) */
+  const free4 = () => on() && !CatMap.on() && cardEl.hidden && !busy && !st.over && sel < 0 && !press && !document.hidden && !document.querySelector('.pane:not([hidden])');
+  const unnod = () => { if (nod) for (const o of nod) { o.dx = o.dy = o.lit = o.mid = 0; o.sx = o.sy = 1; } nod = null; };
+  function calmDown() { clearTimeout(quiet); clearTimeout(blinkT); unnod(); }
+  function wait() { calmDown(); if (!on() || busy || st.over) return; let m = null; const show = () => { if (free4() && !armed) invite(m ||= pickMove()); quiet = setTimeout(show, 2800); }; quiet = setTimeout(show, [5000, 6000, 7000, 8000][st.lv]); blink(); }
+  const pickMove = () => { const L = moves(st); return st.lv > 1 ? L[Math.floor(R() * L.length)] : best(st).m; }; // hard levels: any possible move, so the hint does not play the level
+  function group(a, b) { // the places of the cats that would line up if these two changed places
+    const E = copy(st); trade(E, a, b); return groups(E).map(q => q.cells.map(i => i === a ? b : i === b ? a : i)).filter(c => c.includes(a) || c.includes(b)).sort((x, y) => y.length - x.length)[0] || [a, b];
+  }
+  function invite([a, b]) {
+    if (busy || !st || st.over) return; unnod(); const cells = group(a, b), mine = nod = cells.map(i => grid[i]), t = performance.now(), dx = b - a === 1 ? 1 : 0, dy = 1 - dx;
+    if (SOFT) return paint(t, 1500, u => { if (nod !== mine) return; g.globalAlpha = Math.sin(Math.PI * u); g.strokeStyle = '#ffe49a'; g.lineWidth = S * .08; for (const i of cells) { g.beginPath(); g.roundRect(M() + i % W * S, M() + Math.floor(i / W) * S, S, S, S * .24); g.stroke(); } g.globalAlpha = 1; });
+    job(t, 1300, u => { if (nod !== mine) return; const k = Math.sin(2 * Math.PI * u) ** 2; for (const o of mine) { o.mid = 1; o.lit = .55 * k; o.sx = o.sy = 1 + .07 * k; } for (const [i, w] of [[a, 1], [b, -1]]) { const n = cells.indexOf(i); if (n >= 0) { mine[n].dx = w * dx * .13 * k; mine[n].dy = w * dy * .13 * k; } } }, () => { if (nod === mine) unnod(); }); // the one to move leans the way it should go
+  }
   function blink() { if (SOFT) return; blinkT = setTimeout(() => { const L = grid.filter(o => o && !o.b && o.eyes === 'open'), o = L[Math.floor(R() * L.length)]; if (o && free4()) { const ear = R() < .3; if (ear) o.ear = 1; else o.eyes = 'shut'; draw(performance.now()); setTimeout(() => { o.ear = 0; if (o.eyes === 'shut') o.eyes = 'open'; if (on() && !jobs.length) draw(performance.now()); }, 150); } blink(); }, between(1500, 4000)); }
-  function hint(soft) { // soft: any possible move. When asked for: a good one
-    if (busy || !st || st.over) return; const L = moves(st), m = soft && st.lv > 1 ? L[Math.floor(R() * L.length)] : best(st).m, [a, b] = m, t = performance.now(), A1 = grid[a], B = grid[b], dx = b - a === 1 ? 1 : 0, dy = 1 - dx; if (nod) nod.forEach(o => { o.dx = o.dy = 0; }); nod = [A1, B]; const E2 = copy(st); trade(E2, a, b); const line = groups(E2).flatMap(q => q.cells).map(i => grid[i === a ? b : i === b ? a : i]).filter(Boolean), lamps = line.length ? line : [A1, B]; if (!soft) { choose(-1); say('Try swapping these two.'); hear('lift', 1, a % W); }
-    paint(t, 1500, u => { if (!nod) return; g.globalAlpha = Math.min(1, u * 6, (1 - u) * 6) * (.65 + .35 * Math.sin(u * 19)); const m = M(), l = S * .08, x = m + a % W * S, y = m + Math.floor(a / W) * S; g.strokeStyle = '#ffe49a'; g.lineWidth = l; g.beginPath(); g.roundRect(x, y, S * (1 + dx), S * (1 + dy), S * .24); g.stroke(); g.globalAlpha = 1; });
-    if (!SOFT) job(t, 1500, u => { if (nod?.[0] !== A1) return; const k = .11 * Math.sin(u * 19) ** 2 * Math.min(1, (1 - u) * 5); for (const o of lamps) o.lit = k * 7; A1.dx = dx * k; B.dx = -dx * k; A1.dy = dy * k; B.dy = -dy * k; }, () => { if (nod?.[0] === A1) { for (const o of nod) o.dx = o.dy = 0; nod = null; } for (const o of lamps) o.lit = 0; });
+  function hint() { // the button: a good move, with a frame around the two to swap
+    if (busy || !st || st.over) return; const m = best(st).m, [a, b] = m, t = performance.now(), dx = b - a === 1 ? 1 : 0, dy = 1 - dx; choose(-1); say('Try swapping these two.'); hear('lift', 1, a % W); invite(m); const mine = nod;
+    paint(t, 1500, u => { if (nod && nod !== mine || busy) return; g.globalAlpha = Math.min(1, u * 6, (1 - u) * 6); g.strokeStyle = '#ffe49a'; g.lineWidth = S * .08; g.beginPath(); g.roundRect(M() + a % W * S, M() + Math.floor(a / W) * S, S * (1 + dx), S * (1 + dy), S * .24); g.stroke(); g.globalAlpha = 1; });
   }
 
   /* fingers, mouse and keys */
