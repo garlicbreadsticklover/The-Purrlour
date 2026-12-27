@@ -64,7 +64,10 @@ const Kin = (() => {
   const name = id => { const c = R.all.find(c => c.id === id); return (c.dog && DOGS[id]?.name) || STAR[c.kin]?.[id]?.[0] || born[id].name; };
   const put = (c, k) => { (R.st().kind ||= {}); if (k === 'cat') delete R.st().kind[c.id]; else R.st().kind[c.id] = k; }, met = c => put(c, c.kin || 'cat'); // somebody has just moved in, and stays what it is
   const done = () => { dress(); R.keep(); R.redraw(); }, home = () => R.all.filter(c => R.st().met[c.id] && !plus(c));
-  function set(L, how) { const st = R.st(); st.who = L = tidy(L); st.asked = 2; if (how) for (const c of home()) if (how !== 'out' || !L.includes(kind(c))) put(c, coming(c, L)); done(); } // how: 'out' only the kinds that were left out, anything else everybody
+  function set(L, how) { const st = R.st(); st.shared = 1; st.who = L = tidy(L); st.asked = 2; if (how) for (const c of home()) if (how !== 'out' || !L.includes(kind(c))) put(c, coming(c, L)); done(); } // how: 'out' only the kinds that were left out, anything else everybody
+  function share() { // once: rooms that were filled with cats only, although other pets were ticked, get their share of them too. Rooms that are mixed already stay as they are
+    const st = R.st(), L = who(); if (st.shared || L.length < 2 && L[0] === 'cat' || !home().some(c => kind(c) !== 'cat')) return; st.shared = 1; for (const r of R.rooms) { if (r.plus) continue; const H = r.cats.filter(c => st.met[c.id]); if (H.length > 1 && H.every(c => kind(c) === 'cat')) for (const c of H) put(c, coming(c, L)); }
+  }
   function turn(c, k) { put(c, k); done(); } // only this one
 
   /* ---------- words: with others about, the game says dog, bunny or pet ---------- */
@@ -104,5 +107,5 @@ const Kin = (() => {
     const d = document.createElement('div'); d.className = 'kn-one'; if (plus(c)) return d; d.innerHTML = '<p data-raw="1">What kind of pet is this?</p>'; d.append(choices([kind(c)], ([k]) => { if (k === kind(c)) return; turn(c, k); then(); }, true)); return d;
   }
   if (typeof menu !== 'undefined') { const b = Object.assign(document.createElement('button'), { className: 'row', id: 'knock', textContent: 'Choose your pets' }); b.onclick = () => { menu.close(); open(); }; menu.body.append(b); }
-  return { mount, dress, twin, met, name, set, turn, one, who, open, choices, say, story, kind, KINDS, ALL, glad: c => ' ' + KINDS[c.kin || 'cat'][4], word: () => now, of: id => R?.all.find(c => c.id === id)?.kin || 'cat', DOGS };
+  return { mount, share, coming, dress, twin, met, name, set, turn, one, who, open, choices, say, story, kind, KINDS, ALL, glad: c => ' ' + KINDS[c.kin || 'cat'][4], word: () => now, of: id => R?.all.find(c => c.id === id)?.kin || 'cat', DOGS };
 })();
