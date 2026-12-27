@@ -321,8 +321,8 @@ const Scene = (() => {
       yield; for (let y = foot; y < h; y++) for (let x = 0; x < w; x++) R(x, y, 1, 1, (x * 7 + y * 13) % 11 === 0 ? '#454063' : (x * 5 + y * 3) % 13 === 0 ? '#302c4a' : '#3a3555');
       // play mat
       yield; const t0 = Y(.885), t1 = Y(.988); for (let y = t0; y < t1; y++) { const a = 35 + Math.round((y - t0) * .32), top = y - t0, bot = t1 - 1 - y; for (let x = -a; x <= a; x++) { const e = Math.min(top, bot, a - Math.abs(x)); R(mid + x, y, 1, 1, bot === 0 ? '#2c3a3c' : e < 1 ? '#b09a6c' : e < 3 ? '#8c5450' : e === 3 ? '#b09a6c' : (x + 60 + (y >> 1 << 1)) % 8 === 0 ? '#547a68' : '#486c5e'); } }
-      // half-built castle: little bricks with an outline
-      yield; const G = t0 + 13, cx = mid + 14, brick = (x, y, n, c) => { R(x, y, n, 3, c[1]); R(x, y, n, 1, c[0]); R(x + n - 1, y + 1, 1, 2, c[2]); R(x, y + 2, n, 1, c[2]); for (let i = 1; i < n - 1; i += 2) R(x + i, y - 1, 1, 1, c[0]); };
+      // half-built castle: plain little wooden blocks (no bumps on top, so they do not look like a brand)
+      yield; const G = t0 + 13, cx = mid + 14, brick = (x, y, n, c) => { R(x, y, n, 3, c[1]); R(x, y, n, 1, c[0]); R(x + n - 1, y + 1, 1, 2, c[2]); R(x, y + 2, n, 1, c[2]); };
       oval(cx + 1, G + 1, 19, 2, '#33504a'); const L = [GRN, BLU, RED, YEL]; for (let r = 0; r < 4; r++) { const y = G - 3 - r * 3; brick(cx - 16, y, r % 2 ? 4 : 5, L[(r + 2) % 4]); brick(cx - 16 + (r % 2 ? 4 : 5), y, r % 2 ? 5 : 4, L[(r + 3) % 4]); if (r < 3) for (let i = 0; i < 3; i++) { const x = cx - 7 + i * 5; if (!(i === 1 && r < 2)) brick(x, y, 5, L[(i + r * 3 + 1) % 4]); } if (r < 4) { brick(cx + 8, y, r % 2 ? 5 : 4, L[(r + 1) % 4]); if (r < 3) brick(cx + (r % 2 ? 13 : 12), y, r % 2 ? 4 : 5, L[r % 4]); } }
       R(cx - 2, G - 6, 5, 6, '#2a2030'); R(cx - 1, G - 5, 3, 5, '#e8a860'); R(cx, G - 4, 1, 4, '#ffd890'); R(cx - 12, G - 9, 2, 3, '#2a2030'); R(cx - 12, G - 8, 2, 2, '#e8b870'); R(cx - 12, G - 18, 1, 4, '#d8c4a0'); art(cx - 11, G - 18, ['rrr.', 'rrrr', 'rrr.'], { r: RED[0] }); brick(cx + 5, G + 2, 5, YEL); brick(cx + 13, G + 1, 4, BLU);
       // wooden train
