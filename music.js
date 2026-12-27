@@ -1,4 +1,5 @@
-// Quiet background music, written for this game and played by small instruments made here from scratch (no recordings).
+// Quiet background music, written for this game and played by small instruments made here from scratch.
+// Two pieces are recordings instead (tape: how many files in songs/, bar: seconds of music in each), also written for this game: drafts/music/cozy.py makes them.
 // Every piece has real chords and a written tune in three parts, played in a long order that takes minutes to come round,
 // and each time round a few notes are left out or answered differently. Notes are booked a little ahead of time.
 // Tunes are written in C and moved to the piece's own key (tr, in semitones). A tune reads "note:beats", "-" is a rest.
@@ -9,6 +10,8 @@ const Music = (() => {
   // form: part letter, which accompaniment, who has the tune (m the lead, x the second voice, h lead with a second line, s only its long notes, - nobody),
   // then d for the brushed beat and p for held chords. "_" is a pause of one bar. night: how the piece goes after dark
   const P = {
+    late: { name: 'Late night cat cafe', note: 'A little jazz trio: piano, bass and brushes', tape: 8, bar: 32 * 60 / 88 },
+    nap: { name: 'Cat nap waltz', note: 'Soft bells and piano, swaying in three', tape: 5, bar: 48 * 60 / 104 },
     piano: { name: 'Soft piano', note: 'A slow, warm piano', bpm: 66, tr: -3, lead: 'piano', two: 'piano', acc: ['piano', '0.1.2.3.', '0.2.1.2.', '0..12...', '0...*...'],
       form: 'A3m A0m B1m _ C3s A0h B0m _ C1m A2s _',
       A: ['Cmaj7 Am7 Fmaj7 Gsus Cmaj7 Em7 Fmaj9 G6', 'e5:1.5 d5:.5 g4:2 | - c5 e5:2 | d5:1.5 c5:.5 a4:2 | -:4 | e5:1.5 d5:.5 g5:2 | - e5 d5 b4 | c5:3 - | -:4'],
@@ -68,7 +71,7 @@ const Music = (() => {
   };
   const list = [{ id: 'off', name: 'Off', note: 'No music' }, { id: 'match', name: 'Match my room or theme', note: 'Changes with the room and the blocks' }, ...Object.keys(P).filter(k => !P[k].room).map(id => ({ id, name: P[id].name, note: P[id].note }))];
   const rooms = Object.keys(P).filter(k => P[k].room).map(id => ({ id, name: P[id].name, note: P[id].note }));
-  const ROOM = { treehouse: 'kalimba', spring: 'sleepy', train: 'lofi', moon: 'box', bookshop: 'piano', greenhouse: 'rain', camper: 'ocean', flowers: 'porch', sea: 'ocean' }; // the newer rooms play one of the pieces above
+  const ROOM = { cozy: 'nap', cafe: 'late', treehouse: 'kalimba', spring: 'sleepy', train: 'lofi', moon: 'box', bookshop: 'piano', greenhouse: 'rain', camper: 'ocean', flowers: 'porch', sea: 'ocean' }; // the newer rooms play one of the pieces above
   const THEME = { 0: 'kalimba', 2: 'box', 3: 'sleepy', 4: 'rain', 5: 'box', 6: 'sleepy', 10: 'ocean', 11: 'kalimba', 12: 'lofi', 13: 'rain', 14: 'cozy', 15: 'piano', 16: 'cafe', 17: 'lofi', 18: 'ocean', 19: 'porch', 20: 'rain', 21: 'piano', 22: 'kalimba', 23: 'cozy', 24: 'cafe' }; // skin number: piece
 
   /* ---------- from the page to notes ---------- */
@@ -145,7 +148,7 @@ const Music = (() => {
   function* needs(id) { const seen = new Set(); for (const L of 'ABC') { for (let a = 0; a < 5; a++) { yield; const p = P[id], form = p.form.split(' '), k = form.findIndex(w => w[0] === L); for (const e of section(id, k, a, false, dice(a + 1)).ev) { const s = e.i + near(e); if (!seen.has(s)) { seen.add(s); yield e; } } } } }
 
   /* ---------- playing ---------- */
-  const TRIM = { piano: .177, lofi: .152, box: .123, rain: .174, ocean: .146, kalimba: .182, sleepy: .147, cozy: .144, loft: .134, porch: .151, cafe: .144 }; // measured, so every piece averages about .012 as Sounds judges loudness (a block landing peaks at .038, a cleared row at .06)
+  const TRIM = { late: .31, nap: .29, piano: .177, lofi: .152, box: .123, rain: .174, ocean: .146, kalimba: .182, sleepy: .147, cozy: .144, loft: .134, porch: .151, cafe: .144 }; // measured, so every piece averages about .012 as Sounds judges loudness (a block landing peaks at .038, a cleared row at .06)
   // the way out, shared by everything: a small warm room, the highs rounded off, one volume knob
   let chain = null, level = 1, base = null;
   function chainOf(ctx, dest) {
@@ -154,7 +157,24 @@ const Music = (() => {
     const c = chain = { ctx, dest: dest || ctx.destination, knob: ctx.createGain(), room: ctx.createConvolver(), wet: ctx.createGain(), top: ctx.createBiquadFilter() };
     c.room.buffer = ir; c.wet.gain.value = .55; c.top.type = 'lowpass'; c.top.frequency.value = 3000; c.top.Q.value = .5; c.knob.gain.value = level; c.room.connect(c.wet).connect(c.top).connect(c.knob).connect(c.dest); return c;
   }
+  // recordings: the parts overlap a little and each fades into the next while both play the same notes. Only the parts in use are kept, since they are large
+  const reel = new Map(), LAP = .12, EDGE = .1;
+  function fetchPart(ctx, id, k) { // gives the sound of one part, or null if it cannot be had (no internet and never played before)
+    const n = k % P[id].tape, key = id + n; let q = reel.get(key); if (q && q.ctx === ctx && !q.bad) return q;
+    q = { ctx, b: null, bad: false }; q.job = fetch(`songs/${id}-${n + 1}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => ctx.decodeAudioData(d, ok, no))).then(b => { q.b = b; return b; }).catch(() => { q.bad = true; return null; }); reel.set(key, q); return q;
+  }
+  function bookTape(l, until) {
+    const { ctx, id } = l, { bar, tape } = P[id];
+    while (l.due < until) {
+      const was = reel.get(id + (l.k + tape - 1) % tape); if (reel.get(id + l.k % tape)?.bad && l.heard && was?.b) l.k += tape - 1; // the next part cannot be had: this one once more
+      const q = fetchPart(ctx, id, l.k); if (!q.b) { l.due = Math.max(l.due, ctx.currentTime + .15); return; } // not here yet: it comes in as soon as it is
+      const t = Math.max(l.due, ctx.currentTime + .02), s = ctx.createBufferSource(), g = ctx.createGain(), o = [s, g], end = t + bar; s.buffer = q.b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TRIM[id], t + LAP); g.gain.setValueAtTime(TRIM[id], end); g.gain.linearRampToValueAtTime(0, end + LAP);
+      s.connect(g).connect(l.g); l.live.add(o); s.onended = () => { l.live.delete(o); s.disconnect(); g.disconnect(); }; s.start(t, EDGE); s.stop(end + LAP + .02); l.due = end; l.k++; l.heard = t;
+      const keep = [0, tape - 1].map(d => id + (l.k + d) % tape); for (const key of reel.keys()) if (!keep.includes(key)) reel.delete(key); if (!ctx.startRendering) fetchPart(ctx, id, l.k);
+    }
+  }
   function open(ctx, id, o = {}) { // a layer: one piece being played
+    if (P[id].tape) { const c = chainOf(ctx, o.dest || (ctx === ac && base) || undefined), g = ctx.createGain(); g.gain.value = 0; g.connect(c.knob); return { ctx, id, g, low: ctx.createGain(), side: [], live: new Set(), k: o.k || 0, due: o.at ?? ctx.currentTime + .12, from: 0, to: 0, at: 0, len: 1, bye: 0 }; }
     const c = chainOf(ctx, o.dest || (ctx === ac && base) || undefined), g = ctx.createGain(), low = ctx.createBiquadFilter(), side = [-.35, 0, .35].map(v => { const p = ctx.createStereoPanner?.() || ctx.createGain(); if (p.pan) p.pan.value = v; p.connect(low); return p; });
     low.type = 'lowpass'; low.frequency.value = P[id].top || 2600; low.Q.value = .5; g.gain.value = 0; low.connect(g); g.connect(c.top); g.connect(c.room);
     return { ctx, id, g, low, side, live: new Set(), k: o.k || 0, due: o.at ?? ctx.currentTime + .12, sec: null, j: 0, rnd: dice(o.seed ?? Math.floor(Math.random() * 1e9)), dark: o.dark, from: 0, to: 0, at: 0, len: 1, bye: 0 };
@@ -166,6 +186,7 @@ const Music = (() => {
     else { g.gain.setValueAtTime(v, t); if (!FLAT[e.i]) { g.gain.setTargetAtTime(0, end, .13); s.start(t); s.stop(end + 1.1); } else s.start(t); }
   }
   function book(l, until) { // books every note that starts before the given moment
+    if (P[l.id].tape) return bookTape(l, until);
     const { ctx } = l;
     for (let guard = 0; guard < 4000; guard++) {
       if (!l.sec) { const form = P[l.id].form.split(' ').length; l.sec = section(l.id, l.k, Math.floor(l.k / form), l.dark ?? (P[l.id].room ? isDark() : false), l.rnd); l.spb = l.sec.spb || l.spb || 60 / P[l.id].bpm; l.j = 0; }
@@ -179,7 +200,7 @@ const Music = (() => {
   }
   let ac = null, want = 'off', now = null, old = null, beat = 0, job = 0, tired = 0, longest = 0, place = {}, dusk = null, saved = null;
   const isDark = () => { if (dusk !== null) return dusk; const h = new Date().getHours(); return h >= 20 || h < 6; };
-  function match({ skin, room } = place) { return room ? (P[room]?.room ? room : ROOM[room] || 'cozy') : THEME[skin] || 'piano'; }
+  function match({ skin, room } = place) { return room ? ROOM[room] || (P[room]?.room ? room : 'nap') : THEME[skin] || 'piano'; }
   const real = id => id === 'match' ? match() : P[id] ? id : null;
   function close(l) { if (!l) return; clearTimeout(l.bye); for (const [s, g] of l.live) { s.onended = null; try { s.stop(); } catch {} s.disconnect(); g.disconnect(); } l.live.clear(); l.side.forEach(x => x.disconnect()); l.low.disconnect(); l.g.disconnect(); if (old === l) old = null; if (now === l) now = null; }
   function out(l, len) { clearTimeout(l.bye); if (l.ctx.state !== 'running') return close(l); fade(l, 0, len); l.bye = setTimeout(close, len * 1000 + 150, l); }
@@ -189,6 +210,7 @@ const Music = (() => {
   function rest(len) { clearTimeout(job); job = 0; leave(len); clearInterval(beat); beat = 0; clearTimeout(tired); tired = setTimeout(() => { if (!now && !old && chain && !chain.ctx.startRendering) { chain.knob.disconnect(); chain = null; } }, len * 1000 + 2500); } // lets go of everything once quiet, to save battery
   function start(k = 0) { // makes the instruments a few milliseconds at a time, then starts
     const id = real(want); clearTimeout(job); job = 0; if (!id) return rest(OUT); if (now?.id === id && now.ctx === ac) return; clearTimeout(tired); if (document.hidden) { saved = { id, k }; return; }
+    if (P[id].tape) { const ctx = ac, me = job = setTimeout(() => fetchPart(ctx, id, k).job.then(b => { if (job !== me || ctx !== ac) return; job = 0; if (b) begin(id, k); else if (now?.id !== 'lofi') { const w = want; want = 'lofi'; start(); want = w; } }), 60); return; } // without internet a piece that needs no files plays instead
     const it = needs(id), ctx = ac, step = () => { const t = performance.now(); let r; do { r = it.next(); if (r.value) sample(ctx, r.value); } while (!r.done && performance.now() - t < 4); longest = Math.max(longest, performance.now() - t); if (!r.done) return void (job = setTimeout(step, 10)); job = 0; begin(id, k); };
     if (bank.size > 130) bank.clear(); job = setTimeout(step, 200);
   }
@@ -199,12 +221,12 @@ const Music = (() => {
   function volume(v) { if (v === level) return; level = v; if (chain) chain.knob.gain.setTargetAtTime(v, chain.ctx.currentTime, .06); } // it glides, so moving the slider never clicks
   function at(p) { place = { ...p }; if (want === 'match' && ac) start(); } // where the player is: { skin } on the board, { room } in the cat room
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { // silent while the page is hidden; comes back at the start of the same part
-    if (!ac || want === 'off') return; if (document.hidden) { const id = now?.id || real(want); saved = { id, k: now ? now.k : 0 }; rest(.25); } else if (saved) { const s = saved; saved = null; start(s.id === real(want) ? s.k : 0); }
+    if (!ac || want === 'off') return; if (document.hidden) { saved = { id: real(want), k: now && now.id === real(want) ? Math.max(0, now.k - (P[now.id].tape ? 1 : 0)) : 0 }; rest(.25); } else if (saved) { const s = saved; saved = null; start(s.id === real(want) ? s.k : 0); }
   });
 
   // for tests: the notes of the first so many seconds, and the same played into an offline context
   function score(id, secs, { dark = false, seed = 1 } = {}) { const rnd = dice(seed), form = P[id].form.split(' ').length, all = []; let t = 0, spb = 60 / P[id].bpm; for (let k = 0; t < secs; k++) { const s = section(id, k, Math.floor(k / form), dark, rnd); spb = s.spb || spb; for (const e of s.ev) all.push({ ...e, t: t + e.t * spb, d: e.d * spb }); t += s.beats * spb; } return all.filter(e => e.t < secs); }
   const lasts = (id, dark) => { const p = P[id]; return p.form.split(' ').reduce((s, w) => s + (w === '_' ? 1 : 8) * (p.beats || 4), 0) * 60 / (p.bpm * (dark ? .88 : 1)); }; // seconds for once round
-  async function render(id, secs, { dark = false, seed = 1, rate = 44100, k = 0 } = {}) { const keep = [chain, level], c = new OfflineAudioContext(2, secs * rate, rate); chain = null; level = 1; bank.clear(); const l = open(c, id, { dark, seed, at: .1, k }); l.g.gain.value = 1; book(l, secs); [chain, level] = keep; bank.clear(); const t = performance.now(), b = await c.startRendering(); return { b, ms: performance.now() - t }; }
-  return { list, rooms, play, stop, volume, at, match, night(v) { dusk = v; }, state: () => ({ want, now: now && now.id, old: old && old.id, part: now && P[now.id].form.split(' ')[now.k % P[now.id].form.split(' ').length], live: (now ? now.live.size : 0) + (old ? old.live.size : 0), samples: bank.size, busy: !!job, ticking: !!beat, longest }), test: { P, score, lasts, render, TRIM, MADE, RATE } };
+  async function render(id, secs, { dark = false, seed = 1, rate = 44100, k = 0 } = {}) { const keep = [chain, level], c = new OfflineAudioContext(2, secs * rate, rate); chain = null; level = 1; bank.clear(); const l = open(c, id, { dark, seed, at: .1, k }); l.g.gain.value = 1; if (P[id].tape) for (let i = 0; i * P[id].bar < secs; i++) { await fetchPart(c, id, k + i).job; book(l, Math.min(secs, .2 + i * P[id].bar)); } else book(l, secs); [chain, level] = keep; bank.clear(); const t = performance.now(), b = await c.startRendering(); return { b, ms: performance.now() - t }; }
+  return { list, rooms, play, stop, volume, at, match, night(v) { dusk = v; }, state: () => ({ want, now: now && now.id, old: old && old.id, part: now && (P[now.id].tape ? now.k : 0) || now && !P[now.id].tape && P[now.id].form.split(' ')[now.k % P[now.id].form.split(' ').length], live: (now ? now.live.size : 0) + (old ? old.live.size : 0), samples: bank.size, busy: !!job, ticking: !!beat, longest }), test: { P, score, lasts, render, TRIM, MADE, RATE } };
 })();
