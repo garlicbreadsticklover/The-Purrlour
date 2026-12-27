@@ -178,7 +178,7 @@ const REAL = {
   5: { f: 'pinkice', c: PINKS, how: 'ice' },
   6: { f: 'galaxy', c: ['#8a4cf0', '#2a7cf0', '#f04cb0', '#20c0c0', '#f07030', '#40c060', '#e04050'], how: 'star' },
   10: { f: 'soap', c: ['#5cc8ff', '#ff8ad0', '#b48cff', '#70e8b8', '#ffd970', '#ff9f78', '#e4f2ff'], how: 'bubble' },
-  11: { f: 'brick', c: ['#d8201c', '#f2b80c', '#1f9a48', '#1c62c8', '#ee5a98', '#f07414', '#e6e2d6'], how: 'plastic' },
+  11: { f: 'brick', c: Array(2).fill(['#d8201c', '#f2b80c', '#1f9a48', '#1c62c8', '#ee5a98', '#f07414', '#e6e2d6']).flat(), how: 'plastic', two: 1 }, // two rows: an animal for each color, and a paw. They take turns within a piece
   13: { f: 'wrap', c: ['#7cd0f8', '#ff98c8', '#b8a0ff', '#90e4bc', '#fff0a8', '#ffac90', '#e6f0f6'], how: 'wrap' },
   14: { f: 'cats', c: Array(8).fill(['#f2a65a', '#f0e2ca', '#e8954a', '#96a4ba', '#ead6b8', '#b08458', '#5d5b76']).flat(), how: 'cat' }, // pixel art: 7 coats across, 8 poses down
   15: { f: 'choc', c: ['#5a2e1a', '#95532a', '#dcbc8c', '#b9596a', '#c07c34', '#7f9a54', '#74483a'], how: 'choc' }, // dark, milk, white, ruby, caramel, matcha, hazelnut
@@ -209,7 +209,7 @@ const TOTAL = SHAPES.reduce((a, s) => a + s.wt, 0);
 const fits = (b, s, cx, cy) => cx >= 0 && cy >= 0 && cx + s.w <= N && cy + s.h <= N && s.cells.every(([x, y]) => !b[(cy + y) * N + cx + x]);
 const fitsAny = (b, s) => { for (let y = 0; y <= N - s.h; y++) for (let x = 0; x <= N - s.w; x++) if (fits(b, s, x, y)) return true; return false; };
 // One cell's number: color in the low 3 bits, +8 on the cell with the face, and a pose (for cats) above that
-const mark = (c, i) => c + (i ? 0 : 8) + ((c * 3 + i * 5) % 8 << 4), coat = (k, v) => REAL[k]?.how === 'cat' ? (v & 7) + 7 * (v >> 4 & 7) : v & 7, catty = () => REAL[skin]?.how === 'cat' && tile(skin, 1, '');
+const mark = (c, i) => c + (i ? 0 : 8) + ((c * 3 + i * 5) % 8 << 4), coat = (k, v) => REAL[k]?.how === 'cat' ? (v & 7) + 7 * (v >> 4 & 7) : (v & 7) + (REAL[k]?.two && strips[k].naturalHeight > PX ? 7 * (v >> 4 & 1) : 0), catty = () => REAL[skin]?.how === 'cat' && tile(skin, 1, '');
 const tag = p => p.n ||= S.n = (S.n || 0) % 4000 + 1; // each piece keeps its own number, so one piece stays one cat
 function put(b, s, cx, cy, color) {
   const n = b.slice();
@@ -307,9 +307,9 @@ function tint() { bay = TINT[skin]; const r = document.documentElement.style; r.
 let warming = 0;
 function warm(k, i) { // cuts the breaking pieces a few at a time while nothing is moving, so the first clear is as smooth as the rest
   if (REAL[k]?.theme) { if (k !== skin || i >= 7) return; if (!drag && !pieces.length && !document.hidden && tile(k, 1, '')) Themes.warm(k, i++); warming = setTimeout(warm, 60, k, i); return; }
-  const how = REAL[k]?.how, deep = ['glass', 'ice', 'star', 'plastic'].includes(how); if (k !== skin || i >= 21 || !(deep || how === 'stone')) return;
+  const how = REAL[k]?.how, deep = ['glass', 'ice', 'star', 'plastic'].includes(how); const most = REAL[k]?.two ? 14 : 7; if (k !== skin || i >= 3 * most || !(deep || how === 'stone')) return;
   if (drag || pieces.length || document.hidden || !tile(k, 1, '')) { warming = setTimeout(warm, 400, k, i); return; }
-  const col = i % 7 + 1; if (deep) { const cut = Math.floor(i / 7); shards(k, col, cut); cracked(k, col, cut); } else jadeStones(k, col); warming = setTimeout(warm, 40, k, i + 1);
+  const col = i % most + 1; if (deep) { const cut = Math.floor(i / most); shards(k, col, cut); cracked(k, col, cut); } else jadeStones(k, col); warming = setTimeout(warm, 40, k, i + 1);
 }
 const shadeOf = (sat, light) => `hsl(${bay[0]},${sat * bay[1]}%,${light}%)`;
 const cv = $('cv'); let g = cv.getContext('2d'); // swapped briefly to draw the skin picker
