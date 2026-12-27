@@ -8,7 +8,7 @@ const Tales = (() => {
 @media(min-width:700px) and (min-height:600px){.tl-page{font-size:19px;padding:18px 22px}.tl-page h3{font-size:25px}.tl-shut{font-size:21px;padding:15px 22px}.tl-top{font-size:19px}.tl-top canvas{width:110px}.tl-tip{font-size:17px}.pane.tl>div{width:min(560px,100%)}.tl-book{font-size:18px;padding:16px 22px}.tl-book b{font-size:26px}.tl-btn{min-height:50px;font-size:20px}}`;
   let box, book; const M = () => CatRoom.tale, esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const fill = s => s.replace(/\{(\w+)\}/g, (_, id) => { const c = id === 'first' ? M().first() : M().cat(id); return c && M().met(c.id) ? c.name : 'someone I have not met yet'; }).replace(/(^|[.!?] )someone I/g, '$1Someone I');
-  const tell = (id, n) => fill(Stories.T[id]?.[n] || CatRoom.kit.all.find(c => c.id === id).line), open1 = id => M().hearts(id) + 1, fresh = id => open1(id) > M().read(id);
+  const tell = (id, n) => fill(Kin.story(M().cat(id), Stories.T[id]?.[n] || M().cat(id).line)), open1 = id => M().hearts(id) + 1, fresh = id => open1(id) > M().read(id);
   const style = () => { if (!style.did) { style.did = 1; document.head.append(Object.assign(document.createElement('style'), { textContent: CSS })); } };
   const page = (title, text, isNew, more = '') => `<div class="tl-page${isNew ? ' new' : ''}"><h3>${title}</h3><p>${esc(text)}</p>${more}</div>`;
   function open(id) {

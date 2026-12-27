@@ -317,7 +317,7 @@ function size() {
   const r = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 3); if (!r.width) return;
   if (W && (r.width !== W || r.height !== H)) { drag = back = null; words = []; } // the screen turned or changed: a held piece goes back to its place
   W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-  cell = Math.floor(Math.min((W - 28) / N, (H - 48) / (N + 2.9)));
+  cell = Math.max(4, Math.floor(Math.min((W - 28) / N, (H - 48) / (N + 2.9))));
   bx = (W - cell * N) / 2;
   const free = H - cell * (N + 2.7);
   let gap = Math.min(free * .4, 60) + 8; by = Math.max(14, free * .32); [by, gap] = Perch.lift(by, gap, H - 8 - cell * (N + 2.45)); trayY = by + cell * (N + 1.35) + gap;
@@ -682,7 +682,7 @@ const CHEER = [, ['Nice!', 'Yay!', 'Good one!', 'Purrfect!', 'Lovely!', 'So neat
   OWN = { 0: 'Yum!', 2: 'So cool!', 3: 'Red hot!', 4: 'So smooth!', 5: 'Ice one!', 6: 'Stellar!', 10: 'Bubbly!', 11: 'Snap!', 12: 'You’re glowing!', 13: 'Pop pop!', 14: 'Meow!', 15: 'How sweet!', 16: 'Freshly baked!', 17: 'Tea-riffic!', 18: 'Shell-ebrate!', 20: 'So cozy!', 21: 'What a gift!', 22: 'Blooming great!', 23: 'Butter-ific!' };
 let lastCheer = '', lastFan = '';
 const oneOf = (L, not) => { const M = L.filter(v => v !== not); return M[Math.floor(Math.random() * M.length)]; };
-const cheerFor = n => lastCheer = n < 3 && OWN[skin] && OWN[skin] !== lastCheer && Math.random() < .25 ? OWN[skin] : oneOf(CHEER[Math.min(n, 4)], lastCheer);
+const cheerFor = n => Kin.say(cheerOf(n)), cheerOf = n => lastCheer = n < 3 && OWN[skin] && OWN[skin] !== lastCheer && Math.random() < .25 ? OWN[skin] : oneOf(CHEER[Math.min(n, 4)], lastCheer);
 function fan() { // a happy cat that looks over the words: one of yours, or the first one if nobody has moved in yet
   const all = CatRoom.kit.all, mine = all.filter(CatRoom.knows), id = oneOf((mine.length ? mine : all.slice(0, 1)).map(c => c.id), mine.length > 1 ? lastFan : ''), c = all.find(c => c.id === id); lastFan = id;
   const im = CatRoom.kit.pic(c, { pose: 'sit', eyes: 'happy' }), d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data; let a = im.width, b = im.height, e = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) b = Math.min(b, Math.floor((i >> 2) / im.width));
@@ -909,6 +909,7 @@ function start(hot) {
 <script src="toys.js"></script>
 <script src="roam.js"></script>
 <script src="stories.js"></script><script src="tales.js"></script><script src="cheer.js"></script><script src="wishes.js"></script><script src="door.js"></script>
+<script src="kin.js"></script>
 <script src="catroom.js"></script>
 <script src="perch.js"></script>
 <script src="daily.js"></script>
