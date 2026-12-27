@@ -20,5 +20,5 @@ const Todays = (() => {
   function seeded(k, fn) { // the same day always deals the same
     let s = Math.imul(num(now().day) * 5 + GAMES.indexOf(k) + 1, 0x9E3779B1) | 0; const was = Math.random; Math.random = () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return fn(); } finally { Math.random = was; }
   }
-  return { GAMES, PAY, BONUS, count, mark, seeded, num: () => num(now().day), day: () => now().day, done: k => !!now().done[k], get: k => now().games[k] || null, put(k, st) { now().games[k] = st; keep(); }, finish(k) { if (!mark(k)) return 0; Decor.give(PAY); return PAY; }, reload() { T = null; now(); }, _: { state: () => now(), set: o => { T = { ...now(), ...o }; keep(); } } };
+  return { GAMES, PAY, BONUS, count, mark, seeded, num: () => num(now().day), day: () => now().day, done: k => !!now().done[k], get: k => now().games[k] || null, put(k, st) { now().games[k] = st; keep(); }, finish(k) { if (!mark(k)) return 0; Decor.give(PAY); Cheer.won(Cheer.WIN.daily); Wishes.won(k); return PAY; }, reload() { T = null; now(); }, _: { state: () => now(), set: o => { T = { ...now(), ...o }; keep(); } } };
 })();

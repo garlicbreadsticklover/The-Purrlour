@@ -187,8 +187,8 @@ function wonFree(e) { // no stamp here: just on to the next one
   const n = S.daily.free, lv = lvOf(S.daily), ended = S; Bay.win(); if (onward(n, lv, true)) Bay.say('puzzle', { won: true, lv }); cheer(e);
   finish(ended, e.cleared ? 2700 : 1400, () => {
     const f = track(lv), p = numbered(f.n, lv); end.el.querySelector('h2').textContent = `${LEVELS[lv]} puzzle ${n} finished!`;
-    end.body.innerHTML = `<div class="dp-now"><div><p>Up next: puzzle ${f.n}</p><b>${T[p.type].say(p.target)}</b><p>You get ${p.limit} pieces.</p></div></div><p class="dp-sum" style="margin:0 0 12px">You earned ${Decor.coins(ended.coin || 0)}.</p><button class="dp-go">Next puzzle</button>`;
-    end.body.querySelector('.dp-now').prepend(boardOf(p)); end.body.querySelector('.dp-go').onclick = () => { stay = true; end.close(); beginFree(track(lv).n, lv); };
+    end.body.innerHTML = `<div class="dp-now"><div><p>Up next: puzzle ${f.n}</p><b>${T[p.type].say(p.target)}</b><p>You get ${p.limit} pieces.</p></div></div><p class="dp-sum" style="margin:0 0 12px">You earned ${Decor.coins(ended.coin || 0)}.</p>${Cheer.strip(ended.near)}<button class="dp-go">Next puzzle</button>`;
+    Cheer.dress(end.body); end.body.querySelector('.dp-now').prepend(boardOf(p)); end.body.querySelector('.dp-go').onclick = () => { stay = true; end.close(); beginFree(track(lv).n, lv); };
   });
 }
 function won(e) {
@@ -199,8 +199,8 @@ function won(e) {
   if (first) Bay.say('daily', { won: true, day: D.day, total: total(b) });
   finish(ended, e.cleared ? 2700 : 1400, () => {
     end.el.querySelector('h2').textContent = 'Puzzle finished!';
-    end.body.innerHTML = `<div class="dp-end"><div class="dp-page"><u>${named(D.day, { month: 'long', day: 'numeric' })}</u></div><p>${seal !== old ? seal === 'all' ? 'All five are done, so your stamp is gold!' : 'A new stamp for your calendar.' : 'Your stamp for this day is in the calendar.'}<br>${ended.coin ? `You earned ${Decor.coins(ended.coin)}.<br>` : ''}${more ? `${more === 1 ? 'One more puzzle' : `${more} more puzzles`} for a gold stamp.` : stamps(total(b))}</p>${more ? '<button class="dp-go more">More Daily Treats</button><button class="dp-skip cal">See my calendar</button>' : '<button class="dp-go cal">See my calendar</button>'}</div>`;
-    const pg = end.body.querySelector('.dp-page'), c = stamp(seal, num(D.day), 312); pg.append(c); if (seal !== old) { c.classList.add('dp-land'); pg.classList.add('dp-give'); thud(); }
+    end.body.innerHTML = `<div class="dp-end"><div class="dp-page"><u>${named(D.day, { month: 'long', day: 'numeric' })}</u></div><p>${seal !== old ? seal === 'all' ? 'All five are done, so your stamp is gold!' : 'A new stamp for your calendar.' : 'Your stamp for this day is in the calendar.'}<br>${ended.coin ? `You earned ${Decor.coins(ended.coin)}.<br>` : ''}${more ? `${more === 1 ? 'One more puzzle' : `${more} more puzzles`} for a gold stamp.` : stamps(total(b))}</p>${Cheer.strip((ended.near || 0) + (first ? 10 : 0))}${more ? '<button class="dp-go more">More Daily Treats</button><button class="dp-skip cal">See my calendar</button>' : '<button class="dp-go cal">See my calendar</button>'}</div>`;
+    Cheer.dress(end.body); const pg = end.body.querySelector('.dp-page'), c = stamp(seal, num(D.day), 312); pg.append(c); if (seal !== old) { c.classList.add('dp-land'); pg.classList.add('dp-give'); thud(); }
     end.body.querySelector('.cal').onclick = () => { stay = true; end.close(); page = null; open(D.day); }; if (more) end.body.querySelector('.more').onclick = () => { end.close(); Hub.go('today', 'puzzles'); };
   });
 }

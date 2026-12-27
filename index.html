@@ -323,7 +323,7 @@ function size() {
   let gap = Math.min(free * .4, 60) + 8; by = Math.max(14, free * .32); [by, gap] = Perch.lift(by, gap, H - 8 - cell * (N + 2.45)); trayY = by + cell * (N + 1.35) + gap;
   Perch.fit(bx, by, cell); kick();
 }
-const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, r)); };
 const disc = (c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 // Looks after the first one. C is [base, light, shadow]; lit means the block is about to clear.
 const LOOKS = {
@@ -537,7 +537,8 @@ function dust(b, a, s) {
   else { const y = b.y + b.vy * a + (b.kind === 'star' ? 60 : 500) * a * a, z = s * 1.6 * (.6 + .4 * Math.sin(a * 30 + b.x)); g.globalAlpha = 1 - k; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? z * .22 : z; g.lineTo(x + Math.cos(i * Math.PI / 4) * q, y + Math.sin(i * Math.PI / 4) * q); } g.fill(); }
   g.globalAlpha = 1;
 }
-function block(x, y, s, v, mood, k = skin) {
+function block(x, y, s, v, mood, k = skin) { if (!(s > 9)) return; // the board has no size yet
+ 
   const C = mood === 'grey' ? GREY : COLORS[v & 7], p = s * .035, r = s * .22, w = s - 2 * p;
   if (REAL[k]) { const im = tile(k, coat(k, v), mood || ''); if (im) { g.drawImage(im, x, y, s, s); return; } }
   else if (k) return LOOKS[k](x, y, s, C, mood === 'wow');
@@ -750,8 +751,8 @@ function ask(m) {
   mode = m; const over = m === 'over', rec = over && S.score > startBest;
   $('ttl').textContent = over ? (rec ? 'New best!' : 'No more room') : 'Start over?';
   $('big').textContent = S.score;
-  $('msg').textContent = over ? (rec ? 'Your highest score yet.' : 'Your best is ' + best + '.') + (CatRoom.hint() && ' ' + CatRoom.hint()) : 'This game’s score will be lost.';
-  $('rv').innerHTML = over ? Decor.life(S.lives, 'Clears three lines') : '';
+  $('msg').textContent = over ? (rec ? 'Your highest score yet.' : 'Your best is ' + best + '.') + (S.coin ? ` You earned ${Decor.coins(S.coin)}.` : '') : 'This game’s score will be lost.';
+  if (over) { $('msg').insertAdjacentHTML('beforeend', Cheer.strip(S.near)); Cheer.dress($('msg')); if (rec) Cheer.burst(true); } $('rv').innerHTML = over ? Decor.life(S.lives, 'Clears three lines') : '';
   $('yes').textContent = over ? 'Play again' : 'New game'; $('no').textContent = over ? 'Home' : 'Keep playing'; $('veil').hidden = false; $('yes').focus({ preventScroll: true });
 }
 function enter(n) { // switch the board to this game: a new one, or one that was waiting
@@ -787,7 +788,7 @@ const Bay = {
     const o = { el, body: el.querySelector('.scroll'), closed: null, open() { from = document.activeElement; el.hidden = false; el.querySelector('.shut').focus({ preventScroll: true }); }, close() { if (el.hidden) return; el.hidden = true; from?.focus?.({ preventScroll: true }); o.closed?.(); } };
     el.querySelector('.shut').onclick = o.close; el.onclick = e => { if (e.target === el) o.close(); }; addEventListener('keydown', e => { if (e.key === 'Escape') o.close(); }); return o;
   },
-  toast(title, text = '', pic = null) { toasts.push([title, text, pic]); if (!toasting) nextToast(); },
+  toast(title, text = '', pic = null, act = null) { toasts.push([title, text, pic, act]); if (!toasting) nextToast(); },
   chime(notes = [523, 659, 784], vol = .05) { notes.forEach((f, k) => tone(f, .05 + k * .12, .5, 'sine', vol)); },
   // Starts a puzzle. info: anything to keep in S.daily; cells: [{ i, c }] blocks already on the board (i = 0-63, c = color 1-7); gold: which of those i are golden
   puzzle({ seed, info = {}, cells = [], gold = [] }) { const b = Array(N * N).fill(0); cells.forEach(({ i, c }, k) => b[i] = mark(c, 0) + (k + 1 << 7)); enter(fresh(b, { n: cells.length, gold: [...gold], daily: { ...info, r: seed | 0 } })); },
@@ -799,7 +800,7 @@ const Bay = {
   win() { S.over = S.won = true; save(); kick(); } // the puzzle's goal was met: stop play without the "no room" fade
 };
 function nextToast() {
-  const q = toasts.shift(), e = $('toast'); toasting = !!q; if (!q) return; e.replaceChildren(); if (q[2]) e.append(q[2]); const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = q[0]; s.textContent = q[1]; d.append(b, s); e.append(d);
+  const q = toasts.shift(), e = $('toast'); toasting = !!q; if (!q) return; e.replaceChildren(); if (q[2]) e.append(q[2]); const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = q[0]; s.textContent = q[1]; d.append(b, s); e.append(d); e.act = q[3]; e.classList.toggle('can', !!(q[3] || q[2]));
   e.classList.add('on'); setTimeout(() => { e.classList.remove('on'); setTimeout(nextToast, 450); }, 2900);
 }
 // The menu: sounds and starting over
@@ -907,6 +908,7 @@ function start(hot) {
 <script src="arrange.js"></script>
 <script src="toys.js"></script>
 <script src="roam.js"></script>
+<script src="stories.js"></script><script src="tales.js"></script><script src="cheer.js"></script><script src="wishes.js"></script><script src="door.js"></script>
 <script src="catroom.js"></script>
 <script src="perch.js"></script>
 <script src="daily.js"></script>
@@ -918,7 +920,7 @@ function start(hot) {
 <script>
 let stale = false; const catchUp = () => { if (stale && !drag && !S.over && !Object.keys(held).length) { stale = false; Bay.reload(true); } }; // two copies of the game open at once: the one you come back to picks up what the other saved
 addEventListener('storage', e => { if (!e.key || e.key.startsWith(KEY)) stale = true; }); addEventListener('focus', catchUp); addEventListener('pointerdown', catchUp, true); document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
-$('toast').onclick = () => { if ($('toast').querySelector('canvas')) $('cats').click(); }; // "moved in!" takes you to the cat
+$('toast').onclick = () => { const e = $('toast'); if (e.act) { const f = e.act; e.act = null; e.classList.remove('on'); f(); } else if (e.querySelector('canvas')) $('cats').click(); }; // "moved in!" takes you to the cat
 $('cats').onclick = () => { wake(); Hub.go('home'); };
 showEffects();
 window.claude?.hot?.snapshot(pack);
