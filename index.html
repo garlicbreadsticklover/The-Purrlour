@@ -254,13 +254,14 @@ let S, skin = 0, best = 0, sound = true, air = true, airVol = 60, fxVol = 70, tu
 const slots = { main: null, daily: null, easy: null, free: null, hard: null }, where = q => !q.daily ? 'main' : q.daily.free ? ['easy', 'free', 'hard'][q.daily.lv ?? 1] : 'daily'; // the endless game, today's puzzle and each level of puzzle mode keep their own place ('free' is medium)
 const fresh = (b = Array(N * N).fill(0), more = {}) => { const was = S, n = { b, t: [], score: 0, streak: 0, miss: 0, over: false, from: best, ...more }; S = n; n.t = deal(b); S = was; return n; };
 const intact = q => q?.b?.length === N * N && q.b.every(Number.isInteger) && Number.isFinite(q.score) && q.t?.length === 3 && q.t.every(p => !p || SHAPES[p.s] && p.c >= 1 && p.c <= 7) && !q.over && q.t.some(p => p && fitsAny(q.b, SHAPES[p.s]));
+const puzzle = q => intact(q) && !!q.daily && typeof q.daily === 'object' && (!q.gold || Array.isArray(q.gold) && q.gold.every(Number.isInteger)); // a waiting puzzle that knows which one it is
 const pack = () => { slots[where(S)] = S; return { S: slots.main, D: slots.daily, E: slots.easy, F: slots.free, H: slots.hard, best, sound, air, airVol, fxVol, tuneOn, tuneVol, song, skin, v: 2 }; };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { Bay.unsaved(); } }
 function load(hot) {
   let d = hot && hot.S ? hot : null;
   if (!d) try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
   best = d?.best || 0; sound = d?.sound !== false; skin = d?.v === 2 ? (SKINS[d.skin] ? d.skin : RETIRED[d.skin] || 0) : OLD_SKINS[d?.skin] || 0;
-  air = d?.air !== false; airVol = Number.isFinite(d?.airVol) ? Math.min(100, Math.max(0, d.airVol)) : 60; fxVol = Number.isFinite(d?.fxVol) ? Math.min(100, Math.max(0, d.fxVol)) : 70; tuneOn = d?.tuneOn === true; tuneVol = Number.isFinite(d?.tuneVol) ? Math.min(100, Math.max(0, d.tuneVol)) : 60; song = SONGS.some(q => q.id === d?.song) ? d.song : 'match'; loud(); S = intact(d?.S) ? d.S : fresh(); slots.main = S; slots.daily = intact(d?.D) ? d.D : null; slots.easy = intact(d?.E) ? d.E : null; slots.free = intact(d?.F) ? d.F : null; slots.hard = intact(d?.H) ? d.H : null;
+  air = d?.air !== false; airVol = Number.isFinite(d?.airVol) ? Math.min(100, Math.max(0, d.airVol)) : 60; fxVol = Number.isFinite(d?.fxVol) ? Math.min(100, Math.max(0, d.fxVol)) : 70; tuneOn = d?.tuneOn === true; tuneVol = Number.isFinite(d?.tuneVol) ? Math.min(100, Math.max(0, d.tuneVol)) : 60; song = SONGS.some(q => q.id === d?.song) ? d.song : 'match'; loud(); S = intact(d?.S) ? d.S : fresh(); slots.main = S; slots.daily = puzzle(d?.D) ? d.D : null; slots.easy = puzzle(d?.E) ? d.E : null; slots.free = puzzle(d?.F) ? d.F : null; slots.hard = puzzle(d?.H) ? d.H : null;
   startBest = S.from ??= S.score >= best ? 0 : best; // the best score when this game began
 }
 

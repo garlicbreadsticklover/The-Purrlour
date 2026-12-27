@@ -207,7 +207,7 @@ const CatMap = (() => {
   function next() { // the pieces nearest to what is on the screen come first
     const mid = (box.scrollTop + box.clientHeight / 2) / U / CH - .5; let n = -1; for (let i = 0; i < Math.ceil(TH / CH); i++) if (!tiles[i] && (n < 0 || Math.abs(i - mid) < Math.abs(n - mid))) n = i; return n;
   }
-  function chores(max = 7) { const t = performance.now(); do { if (!work) { const n = next(); if (n < 0) return true; work = paint(n); } if (work.next().done) work = null; } while (performance.now() - t < max); return false; }
+  function chores(max = 7) { if (!AW) return true; const t = performance.now(); do { if (!work) { const n = next(); if (n < 0) return true; work = paint(n); } if (work.next().done) work = null; } while (performance.now() - t < max); return false; }
   function soon() { clearTimeout(timer); timer = setTimeout(() => { if (on() && !chores()) soon(); }, 4); }
 
   /* ---------- on the screen ---------- */

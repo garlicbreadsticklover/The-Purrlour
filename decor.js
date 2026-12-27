@@ -127,7 +127,7 @@ function claim() { if (!ready()) return null; const g = GIFTS[st.gift.n % 7], t 
 /* ---------- small pictures for the shop ---------- */
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.setAttribute('aria-hidden', 'true'); return [c, c.getContext('2d')]; };
 function thumb(slot, o, w = slot === 'wear' ? 22 : 34, h = slot === 'wear' ? 17 : 26) {
-  if (slot === 'piece' || o.shape) return Pieces.thumb(o);
+  if (slot === 'piece' || slot === 'tree' && o.shape) return Pieces.thumb(o); // rugs and mats have a shape too
   const [c, q] = canvas(w, h), R = (x, y, a, b, k) => { q.fillStyle = k; q.fillRect(x, y, a, b); }, fill = f => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) R(x, y, 1, 1, f(x, y)); }, dots = (rows, c, x, y) => rows.forEach((r, j) => [...r].forEach((s, i) => c[s] && R(x + i, y + j, 1, 1, c[s])));
   const oval = (X, Y, a, b, f) => { for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) { const e = Math.hypot(x / (a + .4), y / (b + .4)); if (e <= 1) R(X + x, Y + y, 1, 1, f(x, y, e)); } }, sofa = (C, x, y, a) => { R(x + 2, y, a - 4, 8, C[1]); R(x + 2, y, a - 4, 1, C[0]); R(x, y + 5, a, 7, C[1]); R(x + 3, y + 7, a - 6, 5, C[2]); R(x + 3, y + 7, a - 6, 1, C[0]); R(x + 2, y + 5, 1, 7, C[3]); R(x + a - 3, y + 5, 1, 7, C[3]); R(x, y + 11, a, 1, C[3]); };
   if (o.own && slot !== 'wear') { const s = CatRoom.shot(room.here()); q.drawImage(s, 0, slot === 'floor' || slot === 'rug' ? 145 : 20, 200, 153, 0, 0, w, h); return c; }
@@ -209,7 +209,7 @@ function openGift() {
   if (gift.el.hidden) gift.open();
 }
 function read(lines) { // lines: what you had cleared before there were coins
-  trial = null; const d = Bay.store('home') || {}, first = !(d.coins >= 0); st = { coins: first ? lines : d.coins, own: d.own || {}, on: d.on || {}, wear: d.wear || {}, bag: d.bag && typeof d.bag === 'object' ? d.bag : {}, put: d.put && typeof d.put === 'object' ? d.put : {}, rooms: d.rooms && typeof d.rooms === 'object' ? d.rooms : {}, gift: { day: '', n: 0, ...d.gift }, nip: Number.isInteger(d.nip) && d.nip > 0 ? d.nip : 0 }; if (st.own['skin.19']) { st.own = { ...st.own }; delete st.own['skin.19']; st.coins += 200; keep(); } else if (first) keep(); // the pressed flowers look was removed: coins back
+  trial = null; const d = Bay.store('home') || {}, first = !(Number.isFinite(d.coins) && d.coins >= 0); st = { coins: first ? lines : d.coins, own: d.own || {}, on: d.on || {}, wear: d.wear || {}, bag: d.bag && typeof d.bag === 'object' ? d.bag : {}, put: d.put && typeof d.put === 'object' ? d.put : {}, rooms: d.rooms && typeof d.rooms === 'object' ? d.rooms : {}, gift: { day: '', n: 0, ...d.gift }, nip: Number.isInteger(d.nip) && d.nip > 0 ? d.nip : 0 }; if (st.own['skin.19']) { st.own = { ...st.own }; delete st.own['skin.19']; st.coins += 200; keep(); } else if (first) keep(); // the pressed flowers look was removed: coins back
 }
 function init(lines) {
   read(lines);
