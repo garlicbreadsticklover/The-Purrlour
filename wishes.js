@@ -9,7 +9,7 @@ const Wishes = (() => {
   const today = () => new Date().toLocaleDateString('en-CA'), pick = a => a[Math.floor(Math.random() * a.length)];
   function list() { // today's, made the first time somebody looks
     const st = R.st(); if (st.wish?.d === today() && Array.isArray(st.wish.L)) return st.wish.L; const near = R.near(), rest = R.folk().filter(c => !near.includes(c)), mix = a => a.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(v => v[1]), who = [...mix(near).slice(0, 2), ...mix(rest).slice(0, 1)]; if (who.length < 3) who.push(...mix(near.filter(c => !who.includes(c))).slice(0, 3 - who.length)); if (!who.length) return [];
-    const kinds = ['pets', 'play']; if (['tuna', 'treats', 'salmon', 'milk'].some(k => Toys.count(k))) kinds.push('treat'); if (Toys.count('brush')) kinds.push('brush'); const rest2 = mix(kinds);
+    const kinds = ['pets', 'play']; if (Toys.LIST.some(g => g.food && Toys.count(g.id))) kinds.push('treat'); if (Toys.count('brush')) kinds.push('brush'); const rest2 = mix(kinds);
     st.wish = { d: today(), L: who.map((c, i) => { const k = i ? rest2[(i - 1) % rest2.length] : 'coin'; return { id: c.id, k, ...(k === 'coin' && { n: 5 + Math.floor(Math.random() * 6) }), ...(k === 'play' && { g: pick(Object.keys(PLAY)) }) }; }) }; R.keep(); return st.wish.L;
   }
   const of = c => list().find(w => w.id === c.id && !w.done), open = () => list().filter(w => !w.done).length;
