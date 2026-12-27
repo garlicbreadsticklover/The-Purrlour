@@ -895,7 +895,7 @@ function letGo() { if (drag) drop({ pointerId: drag.id }, false); }
 document.addEventListener('touchstart', e => { if (drag && e.touches.length === 1 && performance.now() - drag.t > 60) letGo(); }, { capture: true, passive: true });
 for (const n of ['touchend', 'touchcancel']) document.addEventListener(n, e => { if (drag && !e.touches.length) { const d = drag; setTimeout(() => { if (drag === d) letGo(); }, 80); } }, true);
 addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
-document.addEventListener('touchmove', e => { if (!e.target.closest?.('.scroll,.dc-kinds,.dc-items')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (!e.target.closest?.('.scroll,.dc-kinds,.dc-items,.cat-rooms,.cat-bag,.cat-album,.mg-card')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (!e.target.closest?.('textarea')) e.preventDefault(); }); // text boxes need theirs for Paste
 
 function start(hot) {
