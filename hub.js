@@ -183,5 +183,5 @@ const Hub = (() => {
     addEventListener('keydown', e => { const pane = document.querySelector('.pane:not([hidden])'); const g = GAMES.find(o => o.on()); if (e.key === 'Escape' && !pane && g) return g.close(); if (e.key === 'Escape' && tab && tab !== 'home' && $('skins').hidden && $('veil').hidden && !document.querySelector('.pane:not([hidden])')) go('home'); }, true);
     Bay.on('place', counted); Bay.on('pet', petted); for (const n of ['coins', 'newday', 'skin', 'enter', 'cats']) Bay.on(n, () => tab ? paint() : dots()); document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); }); go('home');
   }
-  return { init, go, paint, on: () => !!tab, playing: () => GAMES.some(o => o.on()), reload() { read(); Todays.reload(); GAMES.forEach(o => o.reload()); paint(); }, tab: () => tab, _: { tasks, state: () => st, play } };
+  return { init, go, paint, repic: () => { if (tab) drawPics(); }, on: () => !!tab, playing: () => GAMES.some(o => o.on()), reload() { read(); Todays.reload(); GAMES.forEach(o => o.reload()); paint(); }, tab: () => tab, _: { tasks, state: () => st, play } };
 })();
