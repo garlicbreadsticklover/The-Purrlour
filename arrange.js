@@ -51,7 +51,7 @@ const Arrange = (() => {
   }
   function drop() { if (held?.drag) { const c = held.c; if (!K.calm()) slide[c.id] = from(c); held = over = null; marks(); run(260); return c; } start = null; } // back to where it was
   function down(e) {
-    if (!on || start || e.button) return; e.preventDefault(); const [x, y] = point(e), p = find(x, y); start = { id: e.pointerId, p, X: e.clientX, Y: e.clientY, x, y, c: p && who(p) }; try { cvs.setPointerCapture(e.pointerId); } catch {}
+    if (on && start && e.isPrimary) lost({ pointerId: start.id }); if (!on || start || e.button) return; e.preventDefault(); const [x, y] = point(e), p = find(x, y); start = { id: e.pointerId, p, X: e.clientX, Y: e.clientY, x, y, c: p && who(p) }; try { cvs.setPointerCapture(e.pointerId); } catch {}
   }
   function drag(e) {
     if (!on || start?.id !== e.pointerId || !start.c) return; const [x, y] = point(e), c = start.c;

@@ -591,7 +591,7 @@ function star(x, y, r) { // marks a golden block in the daily puzzle
   g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .52 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = r * .42; g.strokeStyle = '#6b3d06'; g.stroke(); g.lineWidth = r * .16; g.strokeStyle = g.fillStyle = '#f6b93b'; g.fill(); g.stroke();
   g.fillStyle = 'rgba(255,240,190,.75)'; g.beginPath(); g.ellipse(x - r * .2, y - r * .25, r * .2, r * .13, -.6, 0, 7); g.fill();
 }
-function kick() { raf ||= requestAnimationFrame(draw); }
+let asked = 0; function kick() { const n = performance.now(); if (raf && n - asked < 400) return; cancelAnimationFrame(raf); asked = n; raf = requestAnimationFrame(draw); } // a phone can lose a request: then it asks again
 function redraw() { cancelAnimationFrame(raf); raf = 0; kick(); } // asks again even if an earlier request was lost
 document.addEventListener('visibilitychange', () => { if (!document.hidden) redraw(); });
 function draw(now) {
@@ -872,21 +872,29 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('skins
 
 const at = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 cv.addEventListener('pointerdown', e => {
-  wake(); if (drag || S.over || e.button) return;
+  wake(); if (drag && (e.isPrimary || e.pointerId === drag.id)) letGo(); if (drag || S.over || e.button) return;
   const q = at(e); if (q.y < by + cell * N + 12) return;
   const i = Math.min(2, Math.max(0, Math.floor((q.x - bx) / (cell * N / 3)))), p = S.t[i]; if (!p) return;
   back = null; drag = { i, p, t: performance.now(), id: e.pointerId, ...q, x0: q.x, y0: q.y, far: false, lift: e.pointerType === 'mouse' ? cell * .2 : cell * 1.3, at: null };
   try { cv.setPointerCapture(e.pointerId); } catch {}
   lastMote = dragPos(); if (!['wrap', 'cat'].includes(matter(skin))) noise(skin, 'place', 0, .12); kick();
 });
-cv.addEventListener('pointermove', e => { if (drag?.id !== e.pointerId) return; Object.assign(drag, at(e)); drag.far ||= Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > Math.max(14, cell / 3); drag.at = drag.far ? target() : null; trail(); kick(); }); // a tap alone never places a piece
+cv.addEventListener('pointermove', e => { if (drag?.id !== e.pointerId) return; if (e.pointerType === 'touch' && drag.far && e.clientY > EDGE()) return drop(e, false); Object.assign(drag, at(e)); drag.far ||= Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > Math.max(14, cell / 3); drag.at = drag.far ? target() : null; trail(); kick(); }); // a tap alone never places a piece
 function drop(e, ok) {
   if (drag?.id !== e.pointerId) return;
   const d = drag, P = dragPos(); if (ok && d.at) sparkle(SHAPES[d.p.s], d.at.x, d.at.y); drag = null;
   if (ok && d.at) { place(d.i, d.at.x, d.at.y); if (landed) { landed.dx = P.x - bx - d.at.x * cell; landed.dy = P.y - by - d.at.y * cell; } } else { back = { i: d.i, ...P, t: performance.now() }; kick(); }
 }
 cv.addEventListener('pointerup', e => { wake(); drop(e, true); });
-cv.addEventListener('pointercancel', e => drop(e, false));
+cv.addEventListener('pointercancel', e => drop(e, false)); cv.addEventListener('lostpointercapture', e => drop(e, false));
+// The bottom edge of an iPhone belongs to the phone (swipe up to go home). It can take the finger away there without saying so, and a piece that is held forever stops everything.
+// So a piece goes back to its place at that edge, and also when a new touch, or leaving the game, shows that nobody is holding it any more.
+const edgeOf = document.createElement('div'); edgeOf.style.cssText = 'position:fixed;left:0;bottom:0;width:0;visibility:hidden;height:env(safe-area-inset-bottom,0px)'; document.body.append(edgeOf);
+const EDGE = () => { const h = edgeOf.offsetHeight; return h ? $('scene').getBoundingClientRect().bottom - Math.min(h, 30) : 1e9; };
+function letGo() { if (drag) drop({ pointerId: drag.id }, false); }
+document.addEventListener('touchstart', e => { if (drag && e.touches.length === 1 && performance.now() - drag.t > 60) letGo(); }, { capture: true, passive: true });
+for (const n of ['touchend', 'touchcancel']) document.addEventListener(n, e => { if (drag && !e.touches.length) { const d = drag; setTimeout(() => { if (drag === d) letGo(); }, 80); } }, true);
+addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 document.addEventListener('touchmove', e => { if (!e.target.closest?.('.scroll,.dc-kinds,.dc-items')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (!e.target.closest?.('textarea')) e.preventDefault(); }); // text boxes need theirs for Paste
 
