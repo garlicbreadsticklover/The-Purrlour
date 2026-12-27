@@ -149,7 +149,7 @@ const Rooms = (() => {
 
   /* ---------- cat cafe ---------- */
   function cafePlan() {
-    const bar = down(.48), floor = bar + 56, top = down(.225), cx = at(.41), gap = clamp(at(.278), 48, 66), seat = Math.round(floor + (h - floor) * .32), bx = Math.max(at(.75), w > 260 ? 0 : 0), by = h - 14;
+    const bar = down(.48), floor = bar + 56, top = down(.225), cx = at(.41), gap = clamp(at(.278), 48, 66), seat = Math.round(floor + (h - floor) * .32), bx = at(w > 320 ? .75 : .66), by = h - 14;
     return { bar, floor, top, cx, gap, seat, bx, by, spots: { shelf1: { x: 32, y: top, z: 0 }, shelf2: { x: at(.52), y: top, z: 0 }, shelf3: { x: at(.72), y: top, z: 0 }, shelf4: { x: w - 22, y: top, z: 0 }, sill: { x: at(.5), y: bar + 1, z: 1 }, stool1: { x: cx - gap, y: seat, z: 2, sh: 1 }, stool2: { x: cx + gap, y: seat, z: 2, sh: 1 }, basket: { x: bx, y: by - 5, z: 3 }, mat: { x: at(.25), y: h - 14, z: 3 } } };
   }
   const cake = (x, y) => art(['....rr......', '..aaaaaaaa..', '.aaaaaaaaaa.', '.bbbbbbbbbb.', '.cccccccccc.', '.bbbbbbbbbb.', '.cccccccccc.'], { r: '#c0504c', a: '#e0b8a8', b: '#a8684a', c: '#e4c89c' }, x, y), bun = (x, y) => art(['..aaaa..', '.abbbba.', 'abbabbab', 'bbbbbbbb', '.cccccc.'], { a: '#e8bc78', b: '#c88c4c', c: '#8a5630' }, x, y);

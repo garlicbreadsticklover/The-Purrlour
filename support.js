@@ -46,7 +46,7 @@ const CoinShop = (() => {
     c.className = 'px'; return c;
   }
   const tile = o => `<div class="hb-card hb-tile hb-house hb-good hb-cash"><span class="hb-pic" data-pic="${o.id}"></span><span class="hb-text"><b>${num(o.n)} coins</b><span>${more(o) ? `${more(o)}% more for your money.` : 'A little treat for the cats.'}</span></span><span class="hb-two"><button class="hb-get" data-coins="${o.id}" aria-label="${o.name}, ${num(o.n)} coins for ${cash(o)}">${cash(o)}</button></span>${o === best ? '<i class="hb-chip">Best value</i>' : ''}</div>`;
-  const row = () => `<h3 id="hb-coins">Coins</h3><div class="hb-swipe scroll cash" role="group" aria-label="Coin packs">${LIST.map(tile).join('')}</div>`;
+  const row = () => `<h3 class="first" id="hb-coins">Coins</h3><div class="hb-grid cash" role="group" aria-label="Coin packs">${LIST.map(tile).join('')}</div>`;
   function show(note = '', done = false) {
     const o = now, test = testing(), can = test || CoinShop.sell;
     box.body.innerHTML = `<div class="pl cs"><span class="cs-pic"></span><p><b>${num(o.n)} coins</b></p><p role="status">${note}</p>${done ? '<button data-do="shut">Lovely</button>' : `<button class="pl-buy" data-do="buy"${can ? '' : ' disabled'}>${can ? `Buy for ${cash(o)}` : 'Coming soon'}</button><small>${test ? 'You are testing, so no money is used.' : can ? 'You pay once, and the coins are added right away.' : `This will cost ${cash(o)} when the game is in the app stores.`}</small>`}<small>You also earn coins by playing. Every game stays free.</small></div>`;

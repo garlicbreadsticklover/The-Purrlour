@@ -250,10 +250,10 @@ function open(day, which) { stay = false; tab = which || 'day'; check(true); pag
 function init() {
   const st = document.createElement('style'); st.textContent = css; document.head.append(st);
   cal = Bay.sheet('Puzzles'); cal.closed = leave;
-  tabs = document.createElement('div'); tabs.className = 'dp-tabs'; tabs.setAttribute('role', 'tablist'); tabs.innerHTML = '<button role="tab" data-tab="day">Today</button><button role="tab" data-tab="free">If I Fits</button>'; cal.body.before(tabs);
+  tabs = document.createElement('div'); tabs.className = 'dp-tabs'; tabs.setAttribute('role', 'tablist'); tabs.innerHTML = '<button role="tab" data-tab="day">Daily</button><button role="tab" data-tab="free">If I Fits</button>'; cal.body.before(tabs);
   const turnTo = t => { if (t === tab) return; tab = t; page = null; fill(); cal.body.scrollTop = 0; };
   tabs.onclick = e => { const t = e.target.closest('button')?.dataset.tab; if (t) turnTo(t); }; tabs.onkeydown = e => { if (!/Arrow(Left|Right)/.test(e.key)) return; turnTo(tab === 'day' ? 'free' : 'day'); tabs.querySelector('[aria-selected=true]').focus(); };
-  end = Bay.sheet('Puzzle finished!'); end.closed = leave; end.el.querySelector('.shut').textContent = 'Back to my main game';
+  end = Bay.sheet('Puzzle finished!'); end.closed = leave; end.el.querySelector('.shut').textContent = 'Back to Nine Lines';
   for (const o of [cal, end]) o.el.style.gridTemplateRows = 'minmax(0,1fr)'; // keeps a tall sheet inside a short screen, so its middle scrolls
   end.el.addEventListener('click', e => { if (e.target === end.el) e.stopPropagation(); }, true); // a stray tap beside the card should not leave the puzzle
   Bay.on('place', placed); Bay.on('over', e => { if (e.daily && !S.won) lost('No piece fits any more.'); }); Bay.on('enter', () => { shown = ''; goal(); });
