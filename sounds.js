@@ -190,7 +190,7 @@ const Sounds = (() => {
   }
   return {
     knobOf, volume(v) { if (v === level) return; level = v; if (knob) knob.gain.setTargetAtTime(v, knob.context.currentTime, .04); },
-    render, materials: Object.keys(M), cat: M.cat, kit: { ring, hiss }, ends(ctx) { attach(ctx); return { out, room }; }, // the last three are for catvoice.js
+    render, materials: Object.keys(M), cat: M.cat, kit: { ring, hiss, slide }, ends(ctx) { attach(ctx); return { out, room }; }, // the last three are for catvoice.js
     ready(ctx, mat) { attach(ctx); const todo = ['place', 'row', 'board', ...Array(5).fill('place'), ...Array(3).fill('row'), ...Array(mat === 'butter' ? 3 : 0).fill('col')], next = () => { const k = todo.shift(); if (!k) return; const list = made[mat + k] ||= []; if (list.length < KIND[k].takes) list.push(take(mat, k)); setTimeout(next, 45); }; setTimeout(next, 30); }, // made ahead of time so play never stutters
     play(ctx, mat, kind, at = 0, vol = 1) {
       attach(ctx); const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = get(mat, kind); s.playbackRate.value = between(.94, 1.05); v.gain.value = vol;
