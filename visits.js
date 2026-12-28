@@ -16,7 +16,7 @@ const Visits = (() => {
   const soft = async (path, o, more) => { if (more) try { await Net.put(path, { ...o, ...more }); return true; } catch (e) { if (e.code !== 403) throw e; } await Net.put(path, o); return !more; }; // if the online rules do not know names yet, the visit goes on without one
   let busy = false, tried = 0;
   async function sync(now) {
-    const s = S(); if (!Net.can || busy || navigator.onLine === false || !now && Date.now() - tried < 6e5) return; if (!s.wipe && (s.on !== 1 || guest() && s.sent === day())) return; tried = Date.now(); busy = true;
+    const s = S(); if (!Net.can || busy || navigator.onLine === false || !now && Date.now() - tried < 6e5) return; if (!s.wipe && s.on !== 1) return; tried = Date.now(); busy = true;
     try {
       if (s.wipe) { await Net.forget(); save({ wipe: 0 }); if (S().on !== 1) return; }
       await Net.ready(); const me = Net.id(), d = day();
@@ -96,6 +96,7 @@ const Visits = (() => {
     const nm = Names.show(s.name); Net.ready().then(() => soft(`notes/${g.id}/from/${Net.id()}`, { pet: g.pet, room: CatRoom.place(), treat, day: day() }, nm && { who: nm })).catch(() => { }); pill();
   }
   function open() { make(); naming = false; if (guest() && !S().met) { save({ met: 1 }); pill(); } fill(); box.open(); box.body.scrollTop = 0; sync(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }); // a phone keeps the game open for days
   if (Net.can && typeof menu !== 'undefined') { const b = Object.assign(document.createElement('button'), { className: 'row', id: 'visits', textContent: 'Visiting pets' }); b.onclick = () => { menu.close(); open(); }; menu.body.append(b); }
   return { props, tap, open, sync, on, pill, where: () => at, _: { S, save, guest, turn, day, asks, pet, TREATS, busy: () => busy } };
 })();
