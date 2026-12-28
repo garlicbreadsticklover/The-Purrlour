@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#3a2219">
 <head>
 <meta charset="utf-8">
 <title>The Purrlour</title>
@@ -9,14 +9,14 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="icon-192.png?3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a4450">
+<meta name="theme-color" content="#3a2219">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Purrlour">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png?3">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--tf:'Lilita One',Nunito,sans-serif;--bf:Nunito,system-ui,sans-serif;--hi:#ffd35c;color-scheme:dark;--h:190;--s:1}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -106,6 +106,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="data:image/png;base64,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" alt="" width="144" height="144"><img class="nm" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAAaCAYAAABxRujEAAADfklEQVR4AeyWzY3VQBCEByLgRBKEgciEKIiFTBAnjlzhQAhwIgPQdyirXqvHnpnn8b5dG6nU3dXVP3avn3hdrn+nfAPX4U959lKuw1+HP+kbOOlj33zx796++bcFf0+udX6W7/Nq/qzZI319x5H6mTXL4Vnyx7dPZQvoWAjrWmL4WaC/z6v56Gbt0NOXPXxH4p762drl8LMHHdWfl/1oL/moZ++Zc3P437++F8GbiMM6H31euBBzHksj67ken32ErE79sTEPB9Z48oLrxGHhsQJxC6R3G+uUizxxloucYiw1juXwP//8ffX+45ciuEgcFl0pxdOLz9cmZMPggDSycGBp1OiwjxBL6Kf+WGJp8OEAfo0nL0iHFYfNYvWr2VhDHwCvGnw4gC8eSwwP8DMOnrxAjE5YDi9i1DLAa4l9GD4ccB0+HEBDfCQ0l9n4mu0+HDEafAd8jDOdNORijXLw5BXLOk+eWLnMkgeeI6ZW3M3h+ZqBkm7hgXPu6ycXK17DGIgvHo0gbtSu7TTaU3W+I754t/ACPD42Q8t74D2hy+p7OPYAqnEf7ubwEKPQTy7We/AgHuOjEYgFtL0P3avXrC3Li9KO8rM/Mmmwa7psHjVClr+HU192AsS+/26Hv2fJ0Vr+UAT14CHl32N5Uap3X1xmW3VZ7SyOnUDsv+vh/S8qDvJYx8I6v4fPQ7busTWPPgCdLH4EOQAvi9+CXn1LT2m8t/vkdz08DVvAV1lDS700WQ/l9rTxpdV6t+pq9TN4dgKx95Mcnq+yhmzJuLTirEdPvfqc0R59+PQd85MPvn7+UGb9Z43B9Ab4j4KefXq0W8932OH5WdYyHNkhni+494tF71AvbMtMdE+F7B3UdunR1no4f9jhOaoPjr4fKeZGYv4YmLl335FdvGZrH8+77z328KuHZ6hQG6Q81jXEDuWciz5H4ljSZjbWZJrI0TfWxVg1zovL7KiO59vahzw6gO+zMt/387zzmZ8eXkMZDIhjMRw5gRgNVpwsHFCcWWrXkNXDbdWQz+Y5Rx8QOWoj9tD5nOjHeTEfY/ahBus5Yvga0sPXxDP5rUVHZ8/qO2sf39f90Xm1uurhGSrUipXHuobYoZxz0ZdmzY7U0C/WxRgNcJ64hnt1Xh/9ODPmY+x6zzmf+dXDZ+KLezlv4Lkc/uW88Qd5kuvwD3KIo9f4DwAA//+M59U1AAAABklEQVQDAJOFaXFtVG0LAAAAAElFTkSuQmCC" alt=""><i><b></b><b></b><b></b></i></div>
+<style>#boot{position:fixed;z-index:99;inset:0 0 calc(0px - var(--gap,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:repeating-linear-gradient(90deg,#3a2219 0 60px,#2c1812 60px 63px,#40271d 63px 118px,#2c1812 118px 121px);transition:opacity .3s}#boot.off{opacity:0;pointer-events:none}#boot img{image-rendering:pixelated}#boot img:first-child{box-shadow:0 0 0 4px #2b1610,0 0 0 9px #a8663c,0 0 0 13px #2b1610,0 10px 0 10px #0003}#boot .nm{margin-top:14px;width:min(264px,74vw)}#boot i{display:flex;gap:16px}#boot b{width:12px;height:12px;background:#c98d5a;opacity:.25;animation:boot 1.2s infinite}#boot b:nth-child(2){animation-delay:.2s}#boot b:nth-child(3){animation-delay:.4s}@keyframes boot{30%{opacity:1}60%{opacity:.25}}@media(prefers-reduced-motion:reduce){#boot b{animation:none;opacity:.6}}</style>
+<script>setTimeout(() => document.getElementById('boot')?.remove(), 15000); // the picture while the game loads. It goes by itself if something never arrives</script>
 <canvas id="scene" aria-hidden="true"></canvas><div id="cap" aria-hidden="true"></div>
 <script>
 // Opened from the iPhone home screen, the page is told at first that the screen is shorter than it is, by the strip with the clock (WebKit bug 301108).
@@ -967,7 +970,8 @@ $('toast').onclick = () => { const e = $('toast'); if (e.act) { const f = e.act;
 $('cats').onclick = () => { wake(); Hub.go('home'); };
 showEffects();
 window.claude?.hot?.snapshot(pack);
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+const begin = hot => { try { start(hot); } finally { requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('boot'); if (b) { b.classList.add('off'); setTimeout(() => b.remove(), 350); } })); } };
+window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data ?? {});
 // Offline play, when hosted as its own site
 if (self === top && location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
