@@ -677,7 +677,7 @@ const CatRoom = (() => {
     keep(); meter(); mark(); if (st.wait?.length) { clearTimeout(waitT); waitT = setTimeout(greet, 900); }
   }
   let fell = 0; // somebody has just arrived at the door
-  const atDoor = () => (st.wait || []).map(id => ALL.find(c => c.id === id)).filter(c => c && met(c)), quiet = () => !drag && !Door.on() && !document.querySelector('.pane:not([hidden]),.mg-card:not([hidden]),.uw-card:not([hidden])') && $('skins').hidden && !Arrange.on() && (Hub.on() ? !Hub.playing() : S?.over && !S.daily && !$('veil').hidden); // never in the middle of a round, a card or a drag
+  const atDoor = () => (st.wait || []).map(id => ALL.find(c => c.id === id)).filter(c => c && met(c)), quiet = () => !drag && !Door.on() && ![...document.querySelectorAll('.pane,.mg-card,.uw-card')].some(e => !e.closest('[hidden]')) && $('skins').hidden && !Arrange.on() && (Hub.on() ? !Hub.playing() : S?.over && !S.daily && !$('veil').hidden); // never in the middle of a round, a card or a drag
   function greet() { // a new cat waits outside until there is a quiet moment
     clearTimeout(waitT); const all = atDoor(); if (!all.length) { if (st.wait?.length) { st.wait = []; keep(); } return; }
     if (!quiet()) { if (fell && !Hub.on() && !drag) { fell = 0; Bay.toast('Knock, knock!', 'Somebody is at your door. Tap to open it.', Cheer.knob(), () => Hub.go('home')); } waitT = setTimeout(greet, 500); return; }
