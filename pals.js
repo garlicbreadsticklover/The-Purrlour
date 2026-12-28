@@ -9,7 +9,7 @@ const Pals = (() => {
   }
   let last = 0, sent = 0; async function refresh(then, soon) { // looks at every friend's house, now and then
     if (!playing() || !live() || !Net.can || navigator.onLine === false || Date.now() - last < (soon ? 3e4 : 3e5)) return; last = Date.now();
-    try { await Net.ready(); await Friends.push(); const m = {}, L = Friends._.S().list, old = S().m || {}; for (let i = 0; i < L.length; i += 6) await Promise.all(L.slice(i, i + 6).map(async f => { try { const o = JSON.parse((await Net.get('houses/' + f.id))?.look || '{}'); if (fine(o.m)) m[f.id] = o.m; Lives.hear(f, o); } catch { if (old[f.id]) m[f.id] = old[f.id]; } })); Bay.store('rivals', { ...S(), m }); then?.(); } catch { }
+    try { await Net.ready(); await Friends.push(); const m = {}, L = Friends._.S().list, old = S().m || {}; let whole = true; for (let i = 0; i < L.length; i += 6) await Promise.all(L.slice(i, i + 6).map(async f => { try { const o = JSON.parse((await Net.get('houses/' + f.id))?.look || '{}'); if (fine(o.m)) m[f.id] = o.m; Lives.hear(f, o); Race.hear(f, o); } catch { whole = false; if (old[f.id]) m[f.id] = old[f.id]; } })); Bay.store('rivals', { ...S(), m }); await Race.heard(whole); then?.(); } catch { }
   }
   function won() { if (playing() && live() && Date.now() - sent > 6e4) { sent = Date.now(); setTimeout(() => Friends.push().catch(() => { }), 1500); } } // friends soon see that you are further
   function passing() { // one friendly line when somebody was overtaken since the map was last open

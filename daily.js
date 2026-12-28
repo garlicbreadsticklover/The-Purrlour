@@ -162,7 +162,7 @@ let tab = 'day'; // which half of the sheet is showing: 'day' or 'free'
 let cal, end, page = null, fresh = '', seen = '', timer = 0; // fresh: a day whose stamp has not landed in the calendar yet
 function check(quiet) { // a new day may have started while the game was open
   const day = today(); if (seen === day) return; const later = seen; seen = day; if (!later || quiet) return; Bay.say('newday');
-  if (!cal.el.hidden) { page = null; fill(); } else if (S.daily && !S.daily.free && !S.daily.level && !S.over && S.daily.day !== day) Bay.toast('A new puzzle is ready', 'Finish this one first if you like.');
+  if (!cal.el.hidden) { page = null; fill(); } else if (S.daily && !S.daily.free && !S.daily.level && !S.daily.race && !S.over && S.daily.day !== day) Bay.toast('A new puzzle is ready', 'Finish this one first if you like.');
 }
 function begin(day) {
   const p = make(day), b = book(); if (!b.first || day < b.first) { b.first = day; Bay.store('days', b); }
@@ -174,13 +174,13 @@ function thud() { noise(skin, 'place', .2, .8); Bay.chime([392, 523, 659], .035)
 /* ---------- the goal while playing ---------- */
 let shown = '';
 function goal(pop) {
-  const D = S.daily, el = $('goal'); if (D?.level) return; if (!D) { el.replaceChildren(); shown = ''; return; }
+  const D = S.daily, el = $('goal'); if (D?.level || D?.race) return; if (!D) { el.replaceChildren(); shown = ''; return; }
   const t = T[D.type], left = D.limit - D.used, blocks = S.b.filter(v => v).length, now = D.type === 'empty' ? blocks : Math.min(D.got, D.target), x = D.type === 'combo' ? 'x' : '';
   el.innerHTML = `${t.label}<div>${t.icon}<span>${x}${now}${D.type === 'empty' ? '' : `<small>/${x}${D.target}</small>`}</span></div><span class="${left <= 3 && !S.won ? 'dp-few' : ''}">${D.free ? '#' + D.free + ' · ' : ''}${left === 1 ? '1 piece' : left + ' pieces'}${D.free ? '' : ' left'}</span>`;
   if (pop && shown !== '' && (D.type === 'empty' ? now < shown : now > shown)) el.querySelector('div').classList.add('dp-pop'); shown = now;
 }
 function placed(e) {
-  if (!e.daily || !S.daily || S.daily.level) return; const r = step(S, e), D = S.daily; if (r === 'win') won(e); else if (r === 'lose') { S.over = true; S.t = [null, null, null]; overAt = performance.now(); lost('That was the last piece.'); } goal(true);
+  if (!e.daily || !S.daily || S.daily.level || S.daily.race) return; const r = step(S, e), D = S.daily; if (r === 'win') won(e); else if (r === 'lose') { S.over = true; S.t = [null, null, null]; overAt = performance.now(); lost('That was the last piece.'); } goal(true);
 }
 function cheer(e) { if (!e.cleared) { words.push({ m: 'You did it!', x: W / 2, y: by + cell * 1.5, s: cell * 1.05, c: '#ffd35c', t: performance.now() + 380, life: 1300 }); Bay.chime([523, 659, 784, 1047], .045); } }
 function wonFree(e) { // no stamp here: just on to the next one
@@ -257,12 +257,12 @@ function init() {
   end = Bay.sheet('Puzzle finished!'); end.closed = leave; end.el.querySelector('.shut').textContent = 'Back to Nine Lines';
   for (const o of [cal, end]) o.el.style.gridTemplateRows = 'minmax(0,1fr)'; // keeps a tall sheet inside a short screen, so its middle scrolls
   end.el.addEventListener('click', e => { if (e.target === end.el) e.stopPropagation(); }, true); // a stray tap beside the card should not leave the puzzle
-  Bay.on('place', placed); Bay.on('over', e => { if (e.daily && !S.won && !S.daily.level) lost('No piece fits any more.'); }); Bay.on('enter', () => { shown = ''; goal(); });
+  Bay.on('place', placed); Bay.on('over', e => { if (e.daily && !S.won && !S.daily.level && !S.daily.race) lost('No piece fits any more.'); }); Bay.on('enter', () => { shown = ''; goal(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setInterval(check, 60000); check(); goal();
 }
 return { init, reload() { fresh = seen = ''; check(true); }, open: which => open(null, which), board, star, landed: day => { fresh = day; }, stamps: () => stamps(total(book())),
   play() { const day = today(), q = pending(day); check(true); if (!q) { if (Todays.done('blocks')) return open(); begin(day); } else if (S !== q) Bay.resume(); Hub.go('game'); },
   today() { const d = today(), p = make(d), w = pending(d); return { done: Todays.done('blocks'), on: !!w?.daily.used, goal: T[p.type].say(p.target), left: w ? w.daily.limit - w.daily.used : p.limit, pic: () => w ? board(w.b, w.gold) : boardOf(p) }; },
   free() { const lv = saved().lv, n = track(lv).n, w = waitingFree(lv); return { lv, n, on: !!w?.daily.used, left: w ? w.daily.limit - w.daily.used : 0, pic: () => w ? board(w.b, w.gold) : boardOf(numbered(n, lv)) }; },
-  retry() { if (S.daily?.level) Fits.start(S.daily.level); else if (S.daily) S.daily.free ? beginFree(S.daily.free, lvOf(S.daily)) : begin(S.daily.day); }, make, numbered, build, step, boardOf, T, mixed: () => { const lv = saved().lv, w = waitingFree(lv); return w?.daily.used ? `${LEVELS[lv]} puzzle ${w.daily.free} is waiting.` : ''; } };
+  retry() { if (S.daily?.race) return; if (S.daily?.level) Fits.start(S.daily.level); else if (S.daily) S.daily.free ? beginFree(S.daily.free, lvOf(S.daily)) : begin(S.daily.day); }, make, numbered, build, step, boardOf, T, mixed: () => { const lv = saved().lv, w = waitingFree(lv); return w?.daily.used ? `${LEVELS[lv]} puzzle ${w.daily.free} is waiting.` : ''; } };
 })();
