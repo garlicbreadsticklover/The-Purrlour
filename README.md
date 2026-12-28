@@ -1,5 +1,5 @@
 # The Purrlour
 
-A cozy cat game for phones and tablets.
+A cozy cat game for phones, tablets and computers.
 
 Play: https://garlicbreadsticklover.github.io/The-Purrlour/

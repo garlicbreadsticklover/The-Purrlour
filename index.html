@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>The Purrlour</title>
-<meta name="description" content="A cozy cat game for phones and tablets. Play little cat and block games, collect cats and decorate their rooms.">
+<meta name="description" content="A cozy cat game for phones, tablets and computers. Play little cat and block games, collect cats and decorate their rooms.">
 <meta property="og:title" content="The Purrlour">
-<meta property="og:description" content="A cozy cat game for phones and tablets. Play little cat and block games, collect cats and decorate their rooms.">
+<meta property="og:description" content="A cozy cat game for phones, tablets and computers. Play little cat and block games, collect cats and decorate their rooms.">
 <meta property="og:type" content="website">
 <link rel="icon" href="icon-192.png?3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -782,7 +782,7 @@ const Bay = {
     const k = KEY + '-' + name; if (v === undefined) try { return JSON.parse(held[name] ?? localStorage.getItem(k)); } catch { return null; }
     const text = JSON.stringify(v); try { localStorage.setItem(k, text); delete held[name]; } catch { held[name] = text; Bay.unsaved(); }
   },
-  unsaved() { if (warned) return; warned = true; Bay.toast('Progress isn’t saving', 'Your storage may be full. To keep a copy, open the menu and tap Move to another phone.'); },
+  unsaved() { if (warned) return; warned = true; Bay.toast('Progress isn’t saving', 'Your storage may be full. To keep a copy, open the menu and tap Move to another device.'); },
   reload(stay) { const was = where(S); for (const k in held) delete held[k]; load(); CatRoom.reload(); mine(); Daily.reload(); enter(stay && slots[was] || S); tint(); showSound(); breeze(); Hub.reload(); Bay.say('skin', { skin }); }, // the save changed underneath: a backup, or the game open somewhere else
   sure(b) { if ('sure' in b.dataset && b.textContent.endsWith('again')) return true; b.dataset.sure = ''; b.textContent = 'Lose your progress? Tap again'; return false; }, // a second tap for anything that throws away a started puzzle
   sheet(title) { // a pop-up panel in the game's style; fill .body, then open()
@@ -808,7 +808,7 @@ function nextToast() {
 }
 // The menu: sounds and starting over
 const menu = Bay.sheet('Menu'), knob = (id, name) => `<div class="row vol" id="${id}row"><label for="${id}">${name}</label><input type="range" id="${id}" min="0" max="100" step="1"><button id="${id}mute" aria-label="Mute ${name.toLowerCase()}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="on" d="M15.500 9.200a4 4 0 0 1 0 5.600M18.300 6.600a7.700 7.700 0 0 1 0 10.800"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>`;
-menu.body.innerHTML = knob('fx', 'Sound effects') + knob('vol', 'Background sounds') + knob('tune', 'Music') + '<button class="row" id="songs"><span>Song</span><span id="song"></span></button><button class="row" id="effects" role="switch"><span>Block effects</span><span></span></button><button class="row" id="again">Start Nine Lines over</button><button class="row" id="home">Back to Nine Lines</button><button class="row" id="looks">Menu look</button><button class="row" id="paper">Background color</button><button class="row" id="keep">Move to another phone</button>';
+menu.body.innerHTML = knob('fx', 'Sound effects') + knob('vol', 'Background sounds') + knob('tune', 'Music') + '<button class="row" id="songs"><span>Song</span><span id="song"></span></button><button class="row" id="effects" role="switch"><span>Block effects</span><span></span></button><button class="row" id="again">Start Nine Lines over</button><button class="row" id="home">Back to Nine Lines</button><button class="row" id="looks">Menu look</button><button class="row" id="paper">Background color</button><button class="row" id="keep">Move to another device</button>';
 function showSound() { for (const [id, on, v] of [['fx', sound, fxVol], ['vol', air, airVol], ['tune', tuneOn, tuneVol]]) { const off = !on || !v; $(id).value = v; $(id).style.setProperty('--v', v + '%'); $(id + 'row').classList.toggle('off', off); $(id + 'mute').setAttribute('aria-pressed', off); } $('song').textContent = SONGS.find(q => q.id === song).name; }
 const sample = () => noise(skin, 'place', 0, .8); // so you hear what you picked
 function showEffects() { // the switch, and the small movements that the styles know about
@@ -873,21 +873,23 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('skins
 
 const at = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 cv.addEventListener('pointerdown', e => {
-  wake(); if (drag && (e.isPrimary || e.pointerId === drag.id)) letGo(); if (drag || S.over || e.button) return;
+  if (drag?.held) return; wake(); if (drag && (e.isPrimary || e.pointerId === drag.id)) letGo(); if (drag || S.over || e.button) return;
   const q = at(e); if (q.y < by + cell * N + 12) return;
   const i = Math.min(2, Math.max(0, Math.floor((q.x - bx) / (cell * N / 3)))), p = S.t[i]; if (!p) return;
   back = null; drag = { i, p, t: performance.now(), id: e.pointerId, ...q, x0: q.x, y0: q.y, far: false, lift: e.pointerType === 'mouse' ? cell * .2 : cell * 1.3, at: null };
   try { cv.setPointerCapture(e.pointerId); } catch {}
   lastMote = dragPos(); if (!['wrap', 'cat'].includes(matter(skin))) noise(skin, 'place', 0, .12); kick();
 });
-cv.addEventListener('pointermove', e => { if (drag?.id !== e.pointerId) return; if (e.pointerType === 'touch' && drag.far && e.clientY > EDGE()) return drop(e, false); Object.assign(drag, at(e)); drag.far ||= Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > Math.max(14, cell / 3); drag.at = drag.far ? target() : null; trail(); kick(); }); // a tap alone never places a piece
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const q = at(e), i = Math.min(2, Math.max(0, Math.floor((q.x - bx) / (cell * N / 3)))); cv.style.cursor = drag ? 'grabbing' : q.y > by + cell * N + 12 && Math.abs(q.x - W / 2) < cell * N / 2 && S?.t[i] && !S.over ? 'grab' : ''; } if (drag?.id !== e.pointerId) return; if (e.pointerType === 'touch' && drag.far && e.clientY > EDGE()) return drop(e, false); Object.assign(drag, at(e)); drag.far ||= Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > Math.max(14, cell / 3); drag.at = drag.far ? target() : null; trail(); kick(); }); // a tap alone never places a piece
 function drop(e, ok) {
   if (drag?.id !== e.pointerId) return;
   const d = drag, P = dragPos(); if (ok && d.at) sparkle(SHAPES[d.p.s], d.at.x, d.at.y); drag = null;
   if (ok && d.at) { place(d.i, d.at.x, d.at.y); if (landed) { landed.dx = P.x - bx - d.at.x * cell; landed.dy = P.y - by - d.at.y * cell; } } else { back = { i: d.i, ...P, t: performance.now() }; kick(); }
 }
-cv.addEventListener('pointerup', e => { wake(); drop(e, true); });
-cv.addEventListener('pointercancel', e => drop(e, false)); cv.addEventListener('lostpointercapture', e => drop(e, false));
+cv.addEventListener('pointerup', e => { wake(); if (drag?.id === e.pointerId && e.pointerType === 'mouse') { // with a mouse a piece can also be picked up with one click and put down with the next
+  if (!drag.held && !drag.far && performance.now() - drag.t < 400) { drag.held = 1; return; } if (drag.held && !drag.at && drag.far && drag.y < by + cell * N && e.button === 0) return; } drop(e, true); });
+document.addEventListener('pointerdown', e => { if (drag?.held && (e.target !== cv || e.button)) letGo(); }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.held) letGo(); });
+cv.addEventListener('pointercancel', e => drop(e, false)); cv.addEventListener('lostpointercapture', e => { if (!drag?.held) drop(e, false); }); cv.addEventListener('contextmenu', e => e.preventDefault());
 // The bottom edge of an iPhone belongs to the phone (swipe up to go home). It can take the finger away there without saying so, and a piece that is held forever stops everything.
 // So a piece goes back to its place at that edge, and also when a new touch, or leaving the game, shows that nobody is holding it any more.
 const edgeOf = document.createElement('div'); edgeOf.style.cssText = 'position:fixed;left:0;bottom:0;width:0;visibility:hidden;height:env(safe-area-inset-bottom,0px)'; document.body.append(edgeOf);
@@ -901,7 +903,7 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest?.('textare
 
 function start(hot) {
   load(hot);  Scene.start($('scene'), skin); showSound(); showScore(); tint(); new ResizeObserver(size).observe($('stage')); size();
-  document.fonts?.ready.then(kick); CatRoom.init(); mine(); Daily.init(); Hub.init(); Perch.init(); if (!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the saved game (Firefox would show a question)
+  document.fonts?.ready.then(kick); CatRoom.init(); mine(); Daily.init(); Hub.init(); Desk.init(); Perch.init(); if (!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the saved game (Firefox would show a question)
 }
 </script>
 <script src="letters.js"></script>
@@ -932,7 +934,7 @@ function start(hot) {
 <script src="backdrop.js"></script>
 <script src="places.js"></script><script src="differ.js"></script><script src="trail.js"></script>
 <script src="catmap.js"></script><script src="match.js"></script><script src="merge.js"></script><script src="rugs.js"></script><script src="unwind.js"></script><script src="todays.js"></script>
-<script src="support.js"></script><script src="hub.js"></script><script src="admin.js"></script>
+<script src="support.js"></script><script src="hub.js"></script><script src="desk.js"></script><script src="admin.js"></script>
 <script>
 let stale = false; const catchUp = () => { if (stale && !drag && !S.over && !Object.keys(held).length) { stale = false; Bay.reload(true); } }; // two copies of the game open at once: the one you come back to picks up what the other saved
 addEventListener('storage', e => { if (!e.key || e.key.startsWith(KEY)) stale = true; }); addEventListener('focus', catchUp); addEventListener('pointerdown', catchUp, true); document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });

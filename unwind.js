@@ -40,7 +40,7 @@ const Unwind = (() => {
   function picture(i, size = 0) { const a = Rugs.art(i), s = size || Math.max(4, Math.floor(280 / a.N)), [c, q] = sheet(a.N * s, a.N * s); a.g.forEach((v, j) => { if (v >= 0) q.drawImage(stitch(v === Rugs.BUTTON ? 7 : v, s), j % a.N * s, Math.floor(j / a.N) * s); if (v === Rugs.BUTTON) q.drawImage(stitch(v, s), j % a.N * s, Math.floor(j / a.N) * s); }); return c; }
   let S = 0, M = 0, T = 0, P = 0; // one stitch, where the picture starts, how wide the path is, and how big the cats on it are (the path is narrow, so that the picture is big)
   function fit() {
-    if (!on() || !E) return; const mid = el.querySelector('.sk-mid'), z = Math.floor(Math.min(mid.clientWidth - 8, mid.clientHeight, 640)); if (z < 60) return; dpr = Math.min(3, devicePixelRatio || 1); S = Math.floor(z * dpr * .885 / E.N); T = Math.floor((z * dpr - S * E.N) / 2); if (T > z * dpr * .15) T = Math.floor(z * dpr * .15); M = T; B = S * E.N + 2 * T; P = Math.round(Math.max(T, Math.min(B * .1, T * 1.75)));
+    if (!on() || !E) return; const mid = el.querySelector('.sk-mid'), z = Math.floor(Math.min(mid.clientWidth - 8, mid.clientHeight, innerWidth >= 1600 ? 860 : 640)); if (z < 60) return; dpr = Math.min(3, devicePixelRatio || 1); S = Math.floor(z * dpr * .885 / E.N); T = Math.floor((z * dpr - S * E.N) / 2); if (T > z * dpr * .15) T = Math.floor(z * dpr * .15); M = T; B = S * E.N + 2 * T; P = Math.round(Math.max(T, Math.min(B * .1, T * 1.75)));
     if (cvs.width !== B) { cvs.width = cvs.height = B; cvs.style.width = cvs.style.height = B / dpr + 'px'; } tiles = {}; draw(performance.now());
   }
   const at = i => { // the middle of the path at place i, i can be between two places

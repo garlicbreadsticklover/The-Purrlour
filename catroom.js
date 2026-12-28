@@ -485,9 +485,10 @@ const CatRoom = (() => {
   let shot = 0; // kept apart from timer: both count from 1, so cancelling a frame with a timer's number could cancel the board's drawing instead
   function stop() { clearTimeout(timer); cancelAnimationFrame(shot); timer = shot = 0; }
   function go() { stop(); loop(); }
+  const MOUSE = matchMedia('(hover:hover) and (pointer:fine)'); // a computer: the room may be drawn a little closer
   function measure() {
     if (!el || el.hidden || tab === 'album') return; const b = view.getBoundingClientRect(), D = devicePixelRatio || 1; if (!b.width || !b.height) return;
-    let k = Math.min(b.width * D / 176, b.height * D / 270); if (k >= 2) k = Math.floor(k); u = k / D; const all = mode === 'home' ? Math.ceil : Math.floor, W = all(b.width / u), H = all(b.height / u); // on the first screen it reaches every edge
+    let k = Math.min(b.width * D / 176, b.height * D / 270); if (k >= 2) k = Math.max(Math.floor(k), MOUSE.matches && b.width >= 700 && b.height >= 600 ? Math.floor(b.height * D / 236) : 0); u = k / D; const all = mode === 'home' ? Math.ceil : Math.floor, W = all(b.width / u), H = all(b.height / u); // on the first screen it reaches every edge
     if (W !== w || H !== h) { w = W; h = H; cvs.width = w; cvs.height = h; build(); } cvs.style.width = w * u + 'px'; cvs.style.height = h * u + 'px'; go(); Arrange.marks();
   }
   const pan = c => spots[seat(c)] ? Math.max(-.6, Math.min(.6, ((Roam.at(c)?.x ?? spots[seat(c)].x) / w - .5) * 1.3)) : 0;
