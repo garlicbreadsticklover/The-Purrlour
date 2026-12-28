@@ -19,7 +19,7 @@ const Admin = (() => {
   }
   function finish(keepIt) {
     if (!real) return; const was = real; real = null; clock();
-    if (keepIt) { Bay.store('before', { code: was.code }); localStorage.removeItem(SPOT); leave(); Bay.reload(true); note = 'This is your game now. "Undo the last move" in Move to another phone brings the old one back.'; }
+    if (keepIt) { Bay.store('before', { code: was.code }); localStorage.removeItem(SPOT); leave(); Bay.reload(true); note = 'This is your game now. "Undo the last move" under New device in the menu brings the old one back.'; }
     else { leave(); if (!Backup._.put(Backup._.read(was.code))) { real = was; clock(); note = 'That did not work. Your real game is still kept safe. Try again.'; return show(); } localStorage.removeItem(SPOT); note = 'Your real game is back, exactly as it was.'; }
     pin(); show();
   }

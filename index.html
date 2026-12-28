@@ -51,13 +51,15 @@ body.daily #score,body.daily #bestbox{display:none}
 body.daily #goal{display:block}
 .pane{z-index:8;position:fixed;inset:0 0 calc(0px - var(--gap,0px));display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:#03212ac9;padding:16px}
 .pane[hidden]{display:none}
+.pane,#veil,#skins{border:solid transparent;border-width:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.pane.bd,.pane.mn{border-bottom-width:0} /* nothing goes under the clock, the camera or the home line of a phone */
 .pane>div{display:flex;flex-direction:column;background:hsl(var(--h) calc(70% * var(--s)) 16%);border-radius:28px;padding:18px 14px 10px;width:min(400px,100%);max-height:100%}
 .pane h2{font:400 26px/1.1 var(--tf);margin:0 0 12px;text-align:center;flex:none}
 .pane .scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .pane canvas{position:static;width:auto;height:auto;touch-action:auto}
 .pane .shut{flex:none;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:16px;background:none;color:#fff6e0;font:400 20px var(--tf);cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin-bottom:8px;padding:0 16px;border:0;border-radius:16px;background:hsl(var(--h) calc(70% * var(--s)) 24%);color:#fff6e0;font:900 17px var(--bf);text-align:left;cursor:pointer}
-.row[hidden],.mu-h[hidden]{display:none}.mu-h{margin:16px 4px 8px;font:400 19px/1.1 var(--tf)}.mu-h:first-child{margin-top:0}#song{color:var(--hi);text-align:right}.song small{display:block;font:700 14px/1.3 var(--bf);opacity:.85}.song[aria-pressed=true]{background:#ffd35c;color:#3a2a00}
+#mu-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 2px 12px}#mu-tiles .row{flex-direction:column;justify-content:center;gap:8px;min-height:112px;margin:0;padding:10px 6px;font:400 19px/1.1 var(--tf);text-align:center}#mu-tiles canvas{display:block;width:52px;height:52px;object-fit:contain;image-rendering:pixelated;pointer-events:none}#admin{justify-content:center;min-height:46px;margin-bottom:0}@media(max-height:480px){#mu-tiles{grid-template-columns:repeat(3,1fr)}#mu-tiles .row{min-height:84px;gap:4px;font-size:17px}#mu-tiles canvas{width:40px;height:40px}}
+.row[hidden]{display:none}#song{color:var(--hi);text-align:right}.song small{display:block;font:700 14px/1.3 var(--bf);opacity:.85}.song[aria-pressed=true]{background:#ffd35c;color:#3a2a00}
 .pick{display:flex;gap:8px;margin-bottom:8px}.pick .row{position:relative;overflow:hidden;flex:1;margin:0;min-height:62px;padding-block:6px}.hear{flex:none;width:58px;border:0;border-radius:16px;background:hsl(var(--h) calc(70% * var(--s)) 24%);color:var(--hi);display:grid;place-items:center;cursor:pointer}.hear svg{width:26px;height:26px;fill:currentColor}.hear .stop,.hear[aria-pressed=true] .go{display:none}.hear[aria-pressed=true] .stop{display:block}.hear[aria-pressed=true]{background:#ffd35c;color:#3a2a00}
 .pick.on .row::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ffd35c;transform-origin:0 0;animation:heard 20s linear both}.pick.on .song[aria-pressed=true]::after{background:#7a4c00}@keyframes heard{from{transform:scaleX(0)}}
 .tip{margin:0 6px 12px;text-align:center;font-size:15px}
@@ -90,7 +92,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #skins[hidden]{display:none}
 #sheet{background:hsl(var(--h) calc(70% * var(--s)) 16%);border-radius:28px;padding:18px 14px 14px;width:min(400px,100%)}
 #sheet h2{font:400 26px/1.1 var(--tf);margin:0 0 12px;text-align:center}
-#sheet{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);box-sizing:border-box}#sheet>*{flex:none}#sheet .scroll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#sheet{display:flex;flex-direction:column;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-sizing:border-box}#sheet>*{flex:none}#sheet .scroll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #grid .cost{display:inline-flex;align-items:center;gap:4px;color:var(--hi);font:400 15px/1 var(--tf)}#grid .cost::before{content:'';width:11px;height:11px;border-radius:50%;background:#f2bd45;box-shadow:inset 0 0 0 2px #b9801f}#grid [data-eye]{outline:3px solid #ffd35c;outline-offset:-3px}
 #buy{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 8px 8px 14px;border-radius:16px;background:#0004}#buy[hidden]{display:none}#buy p{flex:1;margin:0;font-size:14px;line-height:1.3}#buy b{display:block;font:400 18px/1.2 var(--tf)}#buy button{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:#ff6b57;color:#3a0b05;font:400 19px var(--tf);cursor:pointer}#buy button:disabled{background:#fff2;color:#fff6e0}
 #grid h3{grid-column:1/-1;margin:12px 2px 2px;font:400 19px/1.1 var(--tf)}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -143,7 +145,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 // Block effects are on, whatever the phone says about motion, because its own setting quietly took every one of them away. The menu can turn them off
 var STILL = false; try { STILL = localStorage.getItem('blockling-bay-still') === '1'; } catch {}
 </script>
-<script src="cats.js"></script>
+<script src="petnames.js"></script><script src="cats.js"></script>
 <script src="jade.js"></script>
 <script src="choc.js"></script>
 <script src="butter.js"></script>
@@ -782,7 +784,7 @@ const Bay = {
     const k = KEY + '-' + name; if (v === undefined) try { return JSON.parse(held[name] ?? localStorage.getItem(k)); } catch { return null; }
     const text = JSON.stringify(v); try { localStorage.setItem(k, text); delete held[name]; } catch { held[name] = text; Bay.unsaved(); }
   },
-  unsaved() { if (warned) return; warned = true; Bay.toast('Progress isn’t saving', 'Your storage may be full. To keep a copy, open the menu and tap Move to another device.'); },
+  unsaved() { if (warned) return; warned = true; Bay.toast('Progress isn’t saving', 'Your storage may be full. To keep a copy, open the menu and tap New device.'); },
   reload(stay) { const was = where(S); for (const k in held) delete held[k]; load(); CatRoom.reload(); mine(); Daily.reload(); enter(stay && slots[was] || S); tint(); showSound(); breeze(); Hub.reload(); Bay.say('skin', { skin }); }, // the save changed underneath: a backup, or the game open somewhere else
   sure(b) { if ('sure' in b.dataset && b.textContent.endsWith('again')) return true; b.dataset.sure = ''; b.textContent = 'Lose your progress? Tap again'; return false; }, // a second tap for anything that throws away a started puzzle
   sheet(title) { // a pop-up panel in the game's style; fill .body, then open()
@@ -839,13 +841,25 @@ songs.body.onclick = e => {
 };
 $('songs').onclick = () => { listSongs(); songs.open(); songs.body.scrollTop = 0; };
 $('more').onclick = () => { wake(); if (drag) return; showSound(); showEffects(); $('again').textContent = S.daily ? 'Start this puzzle over' : 'Start Nine Lines over'; $('home').hidden = !S.daily || Hub.on(); $('again').hidden = Hub.on(); $('paper').hidden = $('looks').hidden = !Hub.on(); sortMenu(); menu.open(); };
-// The rows in three groups. Other files add their own rows, so this is done when the menu opens
-function sortMenu() { for (const [name, L] of [['Sound', ['fxrow', 'volrow', 'tunerow', 'songs']], ['Looks', ['looks', 'paper', 'effects']], ['Your game', ['again', 'home', 'knock', 'visits', 'friends', 'keep', 'admin']]]) { const id = 'mu-' + name[0]; let h = $(id); if (!h) { h = document.createElement('h3'); h.id = id; h.className = 'mu-h'; h.textContent = name; } menu.body.append(h, ...L.map($).filter(Boolean)); } }
+// The menu is six picture buttons. Sliders and looks have their own small windows. Other files add their own rows to the menu, so they are sorted when it opens
+const sounds = Bay.sheet('Sound'), styles = Bay.sheet('Looks'), MENU_ART = {
+  sounds: [['......oo..o...', '.....ooo...o..', '....oywo.o..o.', 'ooooyywo..o.o.', 'oyyyyywo..o.o.', 'oyyyyywo..o.o.', 'ooooyywo..o.o.', '....oywo.o..o.', '.....ooo...o..', '......oo..o...'], { o: '#4a2c1c', y: '#e8b04c', w: '#fbe2a0' }],
+  styles: [['...oooooooo...', '..occccccccoo.', '.occrrcggcccco', 'occcrrcggcyyco', 'ocbbccccccyyco', 'ocbbcccoooccco', 'occccccoooccco', '.occppccoocco.', '.occppcccccco.', '..occcccccoo..', '...oooooo.....'], { o: '#4a2c1c', c: '#f6deb0', r: '#d9505c', g: '#7fa85c', y: '#e8b04c', b: '#5c8cb0', p: '#b07cc0' }],
+  visits: [['...oooooooo...', '..oggggggggo..', '..ogffffffgo..', '..ogfppfppgo..', '..ogfpppppgo..', '..ogffpppfgo..', '..ogfffpffgo..', '..ogffffffgo..', '..ogffffffyo..', '..ogffffffgo..', '..ogffffffgo..', '..oggggggggo..', '.oooooooooooo.'], { o: '#4a2c1c', g: '#5c7c4c', f: '#8fb070', p: '#e88a94', y: '#ffd35c' }],
+  keep: [['.wwwwwww......', 'wwwwwwwww.....', 'wssssssww.....', 'wssssssww.a...', 'wssssssww.aa..', 'wssssaaaaaaaa.', 'wssssaaaaaaaaa', 'wssssaaaaaaaa.', 'wssssssww.aa..', 'wssssssww.a...', 'wwwwwwwww.....', 'wwwwowwww.....', '.wwwwwww......'], { o: '#8a6a50', s: '#5c8ca4', a: '#f0b84c', w: '#efe2c4' }]
+};
+for (const [id, name, open] of [['sounds', 'Sound', () => sounds.open()], ['styles', 'Looks', () => styles.open()]]) { const b = document.createElement('button'); b.className = 'row'; b.id = id; b.textContent = name; b.onclick = () => { menu.close(); open(); }; menu.body.append(b); }
+function menuArt(id) { const c = document.createElement('canvas'), q = c.getContext('2d'), L = MENU_ART[id]; if (!L) return id === 'friends' ? Friends.house() : CatRoom.portrait(CatRoom.kit.all[2], 2, true, 44); c.width = 14; c.height = 14; const y0 = (14 - L[0].length) >> 1; L[0].forEach((r, y) => [...r].forEach((k, x) => { if (L[1][k]) { q.fillStyle = L[1][k]; q.fillRect(x, y0 + y, 1, 1); } })); return c; }
+function sortMenu() {
+  let t = $('mu-tiles'); if (!t) { t = document.createElement('div'); t.id = 'mu-tiles'; $('knock').textContent = 'Choose pets'; $('keep').textContent = 'New device'; } const home = Hub.on(), L = ['friends', 'visits', 'knock', 'styles', 'sounds', 'keep'].map($).filter(Boolean);
+  for (const b of L) { if (!b.querySelector('canvas')) { const c = menuArt(b.id); c.setAttribute('aria-hidden', 'true'); b.prepend(c); } b.hidden = !home && !['sounds', 'styles'].includes(b.id); }
+  t.append(...L); sounds.body.append(...['fxrow', 'volrow', 'tunerow', 'songs'].map($)); styles.body.append(...['looks', 'paper', 'effects'].map($)); menu.body.append(...['again', 'home'].map($), t, ...[$('admin')].filter(Boolean));
+}
 $('fxmute').onclick = () => { sound = !(sound && fxVol); if (sound) fxVol ||= 70; wake(); loud(); showSound(); if (sound) sample(); save(); };
 $('volmute').onclick = () => { air = !(air && airVol); if (air) airVol ||= 60; wake(); breeze(); showSound(); save(); };
 $('again').onclick = () => { if (S.daily?.used && !S.over && !Bay.sure($('again'))) return; menu.close(); if (S.daily) Daily.retry(); else if (S.over || !S.score) restart(); else ask('restart'); };
-$('looks').onclick = () => { menu.close(); Menus.open(); };
-$('paper').onclick = () => { menu.close(); Backdrop.open(); };
+$('looks').onclick = () => { styles.close(); Menus.open(); };
+$('paper').onclick = () => { styles.close(); Backdrop.open(); };
 $('keep').onclick = () => { menu.close(); Backup.open(); };
 $('home').onclick = () => { menu.close(); Bay.home(); };
 // Skin picker: change the look any time without touching the game in progress.
