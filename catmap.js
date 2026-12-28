@@ -266,7 +266,7 @@ const CatMap = (() => {
   const on = () => !!el && !el.hidden;
   // looking around: a small button leads back to the level you are at, with an arrow to where it is
   function pals() { // friends who are on the map too
-    if (typeof Pals === 'undefined' || !on()) return; Pals.button(el.querySelector('.cm-who')); Pals.marks(inner, i => { if (i !== o.at) return beside(i); const [x, y] = beyond(i); return Trail.at(i) && !(o.stars[i] > 0) ? [x, y + 21] : [x, y]; }, U, feet);
+    if (typeof Pals === 'undefined' || !on()) return; Pals.button(el.querySelector('.cm-who')); Lives.button(el, o.at); Pals.marks(inner, i => { if (i !== o.at) return beside(i); const [x, y] = beyond(i); return Trail.at(i) && !(o.stars[i] > 0) ? [x, y + 21] : [x, y]; }, U, feet);
   }
   let back; function away() { const d = yOf(o.at) * U - box.scrollTop, off = !walk && (d < 20 || d > box.clientHeight - 90); if (back.hidden === off) back.hidden = !off; if (off) back.classList.toggle('dn', d > 20); }
   let fresh = -1; // the level that was just finished: its crown drops onto it
