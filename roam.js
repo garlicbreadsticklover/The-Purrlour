@@ -322,14 +322,14 @@ const Roam = (() => {
     return L;
   }
   const sway = () => { const t = clock - tugged; const s = clock - shook; return (t < 5 ? Math.sin(t * 6.5) * 4.5 * Math.exp(-t * .8) : 0) + (s < 3 ? Math.sin(clock * 11) * 1.3 * Math.exp(-s * 1.4) : 0); }; // how far the toy on the string swings after a pat, or a little when the tree is scratched
-  let kept = {}; // the parcel keeps its place until the room changes or something is put there
-  function spare() { // a free bit of floor, away from everybody's usual places
-    if (!W || !(map || (map = chart()))) return null; const f = map.floor, id = [W.here, W.folk().length, f.x0, f.x1, f.y0, f.y1].join(); if (kept.id === id && (kept.none || !blocked(kept))) return kept.none ? null : kept; let best = null, low = 1e9;
+  let keeps = []; // the parcel keeps its place until the room changes or something is put there
+  function spare(n = 0) { // a free bit of floor, away from everybody's usual places. 0: for the parcel, 1: for a guest, who is bigger and keeps away from the parcel
+    if (!W || !(map || (map = chart()))) return null; const f = map.floor, A = n ? 15 : 9, H = n ? 32 : 17, first = n ? spare() : null, id = [W.here, W.folk().length, f.x0, f.x1, f.y0, f.y1, first?.x, first?.y].join(), was = keeps[n] || {}; if (was.id === id && (was.none || !blocked(was, A))) return was.none ? null : was; let best = null, low = 1e9;
     const all = W.folk().map(c => box(c)), at = things().map(s => [s.x, s.y]);
-    for (let y = f.y0 + 4; y <= f.y1 - 6; y += 3) for (let x = f.x0 + 4; x <= f.x1 - 4; x += 3) { if (blocked({ x, y }) || x > W.w - 56 && y > W.h - 40) continue; let p = Math.abs(x - (f.x0 + f.x1) / 2) * .02; // not under the bag, and hidden by nobody
-      for (const b of all) { const o = lap(x - 9, x + 9, b.x, b.x + b.w) * lap(y - 17, y + 1, b.y, b.foot); p += o * (b.foot > y ? 2 : 1) + Math.max(0, 30 - Math.hypot(x - b.mid, (y - b.foot) * 1.4)) * .3; } for (const [a, b] of at) p += Math.max(0, 24 - Math.hypot(x - a, (y - b) * 1.4)) * .6; if (p < low) { low = p; best = { x, y, id }; } }
-    kept = best || { id, none: 1 }; return best;
+    for (let y = f.y0 + 4; y <= f.y1 - 6; y += 3) for (let x = f.x0 + A - 5; x <= f.x1 - A + 5; x += 3) { if (blocked({ x, y }, A) || x > W.w - 47 - A && y > W.h - 40 || first && Math.abs(x - first.x) < 28 && y > first.y - 20 && y < first.y + 50) continue; let p = Math.abs(x - (f.x0 + f.x1) / 2) * .02; // not under the bag, and hidden by nobody
+      for (const b of all) { const o = lap(x - A, x + A, b.x, b.x + b.w) * lap(y - H, y + 1, b.y, b.foot); p += o * (b.foot > y ? 2 : 1) + Math.max(0, 30 - Math.hypot(x - b.mid, (y - b.foot) * 1.4)) * .3; } for (const [a, b] of at) p += Math.max(0, 24 - Math.hypot(x - a, (y - b) * 1.4)) * .6; if (p < low) { low = p; best = { x, y, id }; } }
+    keeps[n] = best || { id, none: 1 }; return best;
   }
-  const blocked = s => map.block.some(([a, b, c, d]) => s.x > a - 9 && s.x < b + 9 && s.y > c && s.y < d + 2) || goods().some(g => Math.abs(s.x - g.x) < (g.hw || 18) + 8 && s.y - g.y < 22 && g.y - s.y < 28);
+  const blocked = (s, A = 9) => map.block.some(([a, b, c, d]) => s.x > a - A && s.x < b + A && s.y > c && s.y < d + 2) || goods().some(g => Math.abs(s.x - g.x) < (g.hw || 18) + A - 1 && s.y - g.y < 22 && g.y - s.y < 28);
   return { spare, tick, at, pet, props, sway, near, ground() { return W && (map || (map = chart())); }, deep(y) { return this.ground() ? deep(y) : null; }, invite, inside: sits, out: leave, _: { out, run(s, each, step = 1 / 15) { let n = last; for (let i = 0; i < s / step; i++) { tick(n += step * 1000, W); if (each && each(i * step) === false) break; } last = performance.now(); }, stats: () => ({ lost, bumps, clock, ball, flit }), map: () => map, start, soon: () => { wait = 0; }, hold: v => { wait = v ? 1e9 : 5; }, rise, duo: () => duo, since: () => clock - shown, clear, solid, path, DO, handy, crowd } }; // _ is only for testing
 })();

@@ -1,6 +1,6 @@
 // Backups: turns everything you have earned into one piece of text (to copy, or to keep as a file) and loads it back.
 const Backup = (() => {
-const PARTS = ['cats', 'days', 'puzzles', 'home', 'tasks', 'seek', 'backdrop', 'menus', 'differ', 'match', 'merge', 'unwind', 'today', 'trail', 'postcards', 'keeper', 'season'], MARK = 'BLOCKLING1'; // the saves kept next to the main one
+const PARTS = ['cats', 'days', 'puzzles', 'home', 'tasks', 'seek', 'backdrop', 'menus', 'differ', 'match', 'merge', 'unwind', 'today', 'trail', 'postcards', 'keeper', 'season', 'visits'], MARK = 'BLOCKLING1'; // the saves kept next to the main one
 const count = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
 const sum = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }; // notices a code that was cut short or mistyped
 
