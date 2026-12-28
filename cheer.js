@@ -6,12 +6,12 @@ const Cheer = (() => {
   const merge = v => v < 5 ? 0 : CATS[v] || 10, merged = top => { let n = 0; for (let v = 5; v <= top; v++) n += merge(v); return n; };
   const style = () => { if (!style.did) { style.did = 1; document.head.append(Object.assign(document.createElement('style'), { textContent: CSS })); } };
   function strip(n) { // a line for a win card. n: the steps this round was worth. The bar fills from where it was
-    if (!(n > 0)) return ''; style(); const go = CatRoom.soon(), here = CatRoom.knocking(), still = calm ? ' still' : ''; if (!here && !go) return '';
+    if (!(n > 0)) return ''; style(); const go = CatRoom.soon(), here = CatRoom.knocking(), still = calm ? ' still' : ''; if (!here && !go) return typeof Goal === 'undefined' ? '' : Goal.strip();
     if (here) return `<div class="ch door${still}" data-ch="door" style="--a:.7;--b:1"><span><b>Knock, knock!</b>Somebody is waiting at your door.<i></i></span></div>`;
     const a = Math.max(0, go.part - n * (1 - go.part) / go.left); return `<div class="ch${still}" data-ch="${go.c.id}" style="--a:${a.toFixed(3)};--b:${go.part.toFixed(3)}"><span><b>${n} ${n === 1 ? 'step' : 'steps'} closer!</b>${go.c.name} is ${CatRoom.steps(go.left)} away.<i></i></span></div>`;
   }
   function dress(root) { // the pictures, once the card is on the page
-    root?.querySelectorAll('.ch[data-ch]').forEach(e => { if (e.querySelector('canvas')) return; e.prepend(e.dataset.ch === 'door' ? knob() : CatRoom.portrait(CatRoom.kit.all.find(c => c.id === e.dataset.ch), 2, false, 44)); });
+    if (typeof Goal !== 'undefined') Goal.dress(root); root?.querySelectorAll('.ch[data-ch]').forEach(e => { if (e.querySelector('canvas')) return; e.prepend(e.dataset.ch === 'door' ? knob() : CatRoom.portrait(CatRoom.kit.all.find(c => c.id === e.dataset.ch), 2, false, 44)); });
   }
   function knob() { const c = document.createElement('canvas'), q = c.getContext('2d'), R = (x, y, a, b, k) => { q.fillStyle = k; q.fillRect(x, y, a, b); }; c.width = c.height = 24; R(5, 1, 14, 22, '#a07a5c'); R(6, 2, 12, 21, '#2f4a40'); R(7, 3, 10, 20, '#5b8773'); R(9, 5, 6, 6, '#ffdf9a'); R(9, 14, 6, 6, '#3f6454'); R(10, 15, 5, 5, '#527c6a'); R(15, 13, 2, 2, '#f0c878'); return c; }
   const ART = { heart: ['.11.11.', '1111111', '1111111', '.11111.', '..111..', '...1...'], paw: ['..1.1..', '1.1.1.1', '1.....1', '..111..', '.11111.', '.11111.'], yarn: ['..111..', '.12121.', '1212121', '1121211', '.12121.', '..111..'] };
@@ -21,6 +21,6 @@ const Cheer = (() => {
     const P = Array.from({ length: N }, (_, i) => ({ x: (i + .5) / N * W + (Math.random() - .5) * 12, d: Math.random() * .55, v: .55 + Math.random() * .4, s: Math.random() * 6, k: ['heart', 'paw', 'yarn'][i % 3], c: COL[i % 5] })), life = big ? 2.8 : 2.1;
     (function go() { const t = (performance.now() - t0) / 1000; if (t > life + .6 || !c.isConnected) { c.remove(); if (sky === c) sky = null; return; } q.clearRect(0, 0, W, H); for (const p of P) { const k = (t - p.d) / life; if (k < 0 || k > 1) continue; const e = 1 - (1 - k) ** 2, x = Math.round(p.x + Math.sin(t * 2.2 + p.s) * 5), y = Math.round(H + 8 - e * H * p.v); q.globalAlpha = .9 * Math.min(1, (1 - k) * 2.2); ART[p.k].forEach((r, j) => [...r].forEach((s, i) => { if (s === '.') return; q.fillStyle = s === '2' ? '#fff1d866' : p.c; q.fillRect(x + i, y + j, 1, 1); })); } requestAnimationFrame(go); })();
   }
-  const won = n => { CatRoom.win(n); burst(CatRoom.knocking() > 0); return n; };
+  const won = n => { CatRoom.win(n); Bay.say('won', n); burst(CatRoom.knocking() > 0); return n; };
   return { WIN, knob, strip, dress, burst, won, merge, merged };
 })();

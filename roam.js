@@ -61,7 +61,7 @@ const Roam = (() => {
   const things = () => seen.things ||= W.empty().filter(n => map.of[n] === 'floor').map(n => W.spots[n]);
   const lap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
   function solid(x, y, side = 11) { const f = map.floor; return x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1 || map.block.some(([a, b, c, d]) => x > a - side && x < b + side && y > c && y < d) || goods().some(g => Math.abs(x - g.x) < (g.hw || 18) + side && Math.abs(y - g.y) < 7); }
-  const goods = () => seen.goods ||= typeof Toys === 'undefined' ? [] : (seen.goods = [], [...Toys.laid(), ...Pieces.floor().filter(p => !sitting().some(b => b.on === 'floor' && Math.abs(b.mid - p.x) < p.hw + 14 && Math.abs(b.foot - p.y) < 10))]); // the box and the bed from the shop
+  const goods = () => seen.goods ||= typeof Toys === 'undefined' ? [] : (seen.goods = [], [...Toys.laid(), ...Season.floor(), ...Pieces.floor().filter(p => !sitting().some(b => b.on === 'floor' && Math.abs(b.mid - p.x) < p.hw + 14 && Math.abs(b.foot - p.y) < 10))]); // the box and the bed from the shop
   // how much a cat with its feet at x, y is in the way: standing in somebody is worst, hiding them from view is not nice, being behind them is fine
   function crowd(x, y, me, rest = 0) {
     const wide = SIDE + (rest ? 6 : 0); let p = 0; seen.all ||= sitting(); for (const b of seen.all) { if (b.c === me) continue; const o = lap(x - wide, x + wide, b.x, b.x + b.w), d = y - b.foot; if (!o) continue; const gone = out.has(b.c.id) && !nests(b.c); if (gone && !rest) continue; if (Math.abs(d) < 7) p += 2 + o * .35; else if (d > 0 && d < 30) p += o / b.w * (1 - d / 30) * 1.7; else if (d < 0 && d > -30) p += o / b.w * (1 + d / 30) * (rest ? 1.2 : .5); }
@@ -322,5 +322,14 @@ const Roam = (() => {
     return L;
   }
   const sway = () => { const t = clock - tugged; const s = clock - shook; return (t < 5 ? Math.sin(t * 6.5) * 4.5 * Math.exp(-t * .8) : 0) + (s < 3 ? Math.sin(clock * 11) * 1.3 * Math.exp(-s * 1.4) : 0); }; // how far the toy on the string swings after a pat, or a little when the tree is scratched
-  return { tick, at, pet, props, sway, near, ground() { return W && (map || (map = chart())); }, deep(y) { return this.ground() ? deep(y) : null; }, invite, inside: sits, out: leave, _: { out, run(s, each, step = 1 / 15) { let n = last; for (let i = 0; i < s / step; i++) { tick(n += step * 1000, W); if (each && each(i * step) === false) break; } last = performance.now(); }, stats: () => ({ lost, bumps, clock, ball, flit }), map: () => map, start, soon: () => { wait = 0; }, hold: v => { wait = v ? 1e9 : 5; }, rise, duo: () => duo, since: () => clock - shown, clear, solid, path, DO, handy, crowd } }; // _ is only for testing
+  let kept = {}; // the parcel keeps its place until the room changes or something is put there
+  function spare() { // a free bit of floor, away from everybody's usual places
+    if (!W || !(map || (map = chart()))) return null; const f = map.floor, id = [W.here, W.folk().length, f.x0, f.x1, f.y0, f.y1].join(); if (kept.id === id && (kept.none || !blocked(kept))) return kept.none ? null : kept; let best = null, low = 1e9;
+    const all = W.folk().map(c => box(c)), at = things().map(s => [s.x, s.y]);
+    for (let y = f.y0 + 4; y <= f.y1 - 6; y += 3) for (let x = f.x0 + 4; x <= f.x1 - 4; x += 3) { if (blocked({ x, y }) || x > W.w - 56 && y > W.h - 40) continue; let p = Math.abs(x - (f.x0 + f.x1) / 2) * .02; // not under the bag, and hidden by nobody
+      for (const b of all) { const o = lap(x - 9, x + 9, b.x, b.x + b.w) * lap(y - 17, y + 1, b.y, b.foot); p += o * (b.foot > y ? 2 : 1) + Math.max(0, 30 - Math.hypot(x - b.mid, (y - b.foot) * 1.4)) * .3; } for (const [a, b] of at) p += Math.max(0, 24 - Math.hypot(x - a, (y - b) * 1.4)) * .6; if (p < low) { low = p; best = { x, y, id }; } }
+    kept = best || { id, none: 1 }; return best;
+  }
+  const blocked = s => map.block.some(([a, b, c, d]) => s.x > a - 9 && s.x < b + 9 && s.y > c && s.y < d + 2) || goods().some(g => Math.abs(s.x - g.x) < (g.hw || 18) + 8 && s.y - g.y < 22 && g.y - s.y < 28);
+  return { spare, tick, at, pet, props, sway, near, ground() { return W && (map || (map = chart())); }, deep(y) { return this.ground() ? deep(y) : null; }, invite, inside: sits, out: leave, _: { out, run(s, each, step = 1 / 15) { let n = last; for (let i = 0; i < s / step; i++) { tick(n += step * 1000, W); if (each && each(i * step) === false) break; } last = performance.now(); }, stats: () => ({ lost, bumps, clock, ball, flit }), map: () => map, start, soon: () => { wait = 0; }, hold: v => { wait = v ? 1e9 : 5; }, rise, duo: () => duo, since: () => clock - shown, clear, solid, path, DO, handy, crowd } }; // _ is only for testing
 })();

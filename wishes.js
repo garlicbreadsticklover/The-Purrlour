@@ -20,7 +20,7 @@ const Wishes = (() => {
     if (w.k === 'pets') { n = last === c.id ? n + 1 : 1; last = c.id; if (n >= 4) { n = 0; return grant(w, c); } return n === 1 ? SAY.pets(c.name) : ''; } return SAY[w.k](c.name, w.g);
   }
   function did(k, c) { const w = of(c); return w?.k === k ? grant(w, c) : ''; } // 'treat' or 'brush'
-  function won(game) { const w = list().find(w => !w.done && w.k === 'play' && w.g === game), c = w && R.folk().find(c => c.id === w.id); if (!c) return; const text = grant(w, c); Bay.toast(`${c.name} watched you win!`, text, CatRoom.portrait(c, 4, true, 44)); }
+  function won(game) { Hub.won(game); const w = list().find(w => !w.done && w.k === 'play' && w.g === game), c = w && R.folk().find(c => c.id === w.id); if (!c) return; const text = grant(w, c); Bay.toast(`${c.name} watched you win!`, text, CatRoom.portrait(c, 4, true, 44)); }
   const ART = { coin: ['.ooo.', 'oyyyo', 'oywyo', 'oyyyo', '.ooo.'], pets: ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'], treat: ['.....', 'b.bb.', 'bbbkb', 'b.bb.', '.....'], brush: ['.nnn.', '.nnn.', 'kkkkk', 'k.k.k', '.....'], play: ['g....', 'ggg..', 'ggggg', 'ggg..', 'g....'] }, INK = { o: '#a8743a', y: '#f0bc58', w: '#ffe6a8', r: '#d86a78', b: '#6a9ab0', k: '#4a3340', n: '#b0805a', g: '#5f8f6e' };
   function draw(q, c, x, top, t, still) { // a small thought over its head
     const w = of(c); if (!w) return; const y = Math.max(1, Math.round(top - 14 + (still ? 0 : Math.sin(t * 2 + x) * 1.2))), X = Math.round(x) - 5, B = (a, b, m, n, k) => { q.fillStyle = k; q.fillRect(X + a, y + b, m, n); }; B(1, 0, 9, 11, '#4a3340'); B(0, 1, 11, 9, '#4a3340'); B(1, 1, 9, 9, '#f1e2c6'); B(4, 11, 3, 1, '#4a3340'); B(5, 10, 1, 1, '#f1e2c6'); B(5, 12, 1, 1, '#4a3340');

@@ -903,7 +903,7 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest?.('textare
 
 function start(hot) {
   load(hot);  Scene.start($('scene'), skin); showSound(); showScore(); tint(); new ResizeObserver(size).observe($('stage')); size();
-  document.fonts?.ready.then(kick); CatRoom.init(); mine(); Daily.init(); Hub.init(); Desk.init(); Perch.init(); if (!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the saved game (Firefox would show a question)
+  document.fonts?.ready.then(kick); CatRoom.init(); mine(); Daily.init(); Hub.init(); Desk.init(); Photo.init(); Perch.init(); if (!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the saved game (Firefox would show a question)
 }
 </script>
 <script src="letters.js"></script>
@@ -924,15 +924,16 @@ function start(hot) {
 <script src="pantry.js"></script>
 <script src="toys.js"></script>
 <script src="roam.js"></script>
-<script src="stories.js"></script><script src="tales.js"></script><script src="cheer.js"></script><script src="wishes.js"></script><script src="door.js"></script>
+<script src="stories.js"></script><script src="tales.js"></script><script src="cheer.js"></script><script src="wishes.js"></script><script src="door.js"></script><script src="present.js"></script><script src="goal.js"></script>
 <script src="kin.js"></script>
-<script src="catroom.js"></script>
+<script src="season.js"></script><script src="photo.js"></script>
+<script src="catroom.js"></script><script src="keepsakes.js"></script>
 <script src="perch.js"></script>
 <script src="daily.js"></script>
 <script src="backup.js"></script>
 <script src="hideouts.js"></script><script src="hideouts2.js"></script><script src="seek.js"></script>
 <script src="backdrop.js"></script>
-<script src="places.js"></script><script src="differ.js"></script><script src="trail.js"></script>
+<script src="places.js"></script><script src="differ.js"></script><script src="postcards.js"></script><script src="trail.js"></script>
 <script src="catmap.js"></script><script src="match.js"></script><script src="merge.js"></script><script src="rugs.js"></script><script src="unwind.js"></script><script src="todays.js"></script>
 <script src="support.js"></script><script src="hub.js"></script><script src="desk.js"></script><script src="admin.js"></script>
 <script>
