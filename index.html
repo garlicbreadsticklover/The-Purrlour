@@ -59,7 +59,7 @@ body.daily #goal{display:block}
 .pane .shut{flex:none;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:16px;background:none;color:#fff6e0;font:400 20px var(--tf);cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin-bottom:8px;padding:0 16px;border:0;border-radius:16px;background:hsl(var(--h) calc(70% * var(--s)) 24%);color:#fff6e0;font:900 17px var(--bf);text-align:left;cursor:pointer}
 #mu-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 2px 12px}#mu-tiles .row{flex-direction:column;justify-content:center;gap:8px;min-height:112px;margin:0;padding:10px 6px;font:400 19px/1.1 var(--tf);text-align:center}#mu-tiles canvas{display:block;width:52px;height:52px;object-fit:contain;image-rendering:pixelated;pointer-events:none}#admin{justify-content:center;min-height:46px;margin-bottom:0}@media(max-height:480px){#mu-tiles{grid-template-columns:repeat(3,1fr)}#mu-tiles .row{min-height:84px;gap:4px;font-size:17px}#mu-tiles canvas{width:40px;height:40px}}
-.row[hidden]{display:none}#song{color:var(--hi);text-align:right}.song small{display:block;font:700 14px/1.3 var(--bf);opacity:.85}.song[aria-pressed=true]{background:#ffd35c;color:#3a2a00}
+.row[hidden]{display:none}.pane>.pn-has{position:relative}.pane>.pn-has h2{padding:0 48px}.pn-back{position:absolute;z-index:3;top:8px;left:10px;width:46px;height:44px;padding:0;border:0;background:#6b4128;box-shadow:inset 0 -4px #4a2a1c;color:#fff3dc;display:grid;place-items:center;cursor:pointer}.pn-back:active{transform:translateY(2px)}.pn-back svg{width:26px;height:22px;fill:currentColor;shape-rendering:crispEdges}#song{color:var(--hi);text-align:right}.song small{display:block;font:700 14px/1.3 var(--bf);opacity:.85}.song[aria-pressed=true]{background:#ffd35c;color:#3a2a00}
 .pick{display:flex;gap:8px;margin-bottom:8px}.pick .row{position:relative;overflow:hidden;flex:1;margin:0;min-height:62px;padding-block:6px}.hear{flex:none;width:58px;border:0;border-radius:16px;background:hsl(var(--h) calc(70% * var(--s)) 24%);color:var(--hi);display:grid;place-items:center;cursor:pointer}.hear svg{width:26px;height:26px;fill:currentColor}.hear .stop,.hear[aria-pressed=true] .go{display:none}.hear[aria-pressed=true] .stop{display:block}.hear[aria-pressed=true]{background:#ffd35c;color:#3a2a00}
 .pick.on .row::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ffd35c;transform-origin:0 0;animation:heard 20s linear both}.pick.on .song[aria-pressed=true]::after{background:#7a4c00}@keyframes heard{from{transform:scaleX(0)}}
 .tip{margin:0 6px 12px;text-align:center;font-size:15px}
@@ -850,9 +850,19 @@ const sounds = Bay.sheet('Sound'), styles = Bay.sheet('Looks'), MENU_ART = {
 };
 for (const [id, name, open] of [['sounds', 'Sound', () => sounds.open()], ['styles', 'Looks', () => styles.open()]]) { const b = document.createElement('button'); b.className = 'row'; b.id = id; b.textContent = name; b.onclick = () => { menu.close(); open(); }; menu.body.append(b); }
 function menuArt(id) { const c = document.createElement('canvas'), q = c.getContext('2d'), L = MENU_ART[id]; if (!L) return id === 'friends' ? Friends.house() : CatRoom.portrait(CatRoom.kit.all[2], 2, true, 44); c.width = 14; c.height = 14; const y0 = (14 - L[0].length) >> 1; L[0].forEach((r, y) => [...r].forEach((k, x) => { if (L[1][k]) { q.fillStyle = L[1][k]; q.fillRect(x, y0 + y, 1, 1); } })); return c; }
+// Whatever opens from the menu gets an arrow back to where you came from. It is gone again when that window closes
+const shown = () => [...document.querySelectorAll('.pane:not([hidden])')];
+function backTo(from, b) {
+  if (b.dataset.back) return; b.dataset.back = 1; const go = b.onclick; b.onclick = e => {
+    const was = shown(); go.call(b, e); const el = shown().find(p => !was.includes(p)); if (!el || el.querySelector('.pn-back')) return; const a = document.createElement('button'), d = el.firstElementChild; a.type = 'button'; a.className = 'pn-back'; a.setAttribute('aria-label', 'Back'); a.innerHTML = '<svg viewBox="0 0 13 11" aria-hidden="true"><path d="M5 0h2v4h6v3H7v4H5V9H4V8H3V7H2V6H1V5H2V4H3V3H4V2H5z"/></svg>'; d.prepend(a); d.classList.add('pn-has');
+    const off = () => { a.remove(); d.classList.remove('pn-has'); eye.disconnect(); }, eye = new MutationObserver(() => el.hidden && off()); eye.observe(el, { attributes: true, attributeFilter: ['hidden'] }); a.onclick = () => { off(); el.querySelector('.shut').click(); from(); };
+  };
+}
+const openMenu = () => $('more').onclick();
 function sortMenu() {
   let t = $('mu-tiles'); if (!t) { t = document.createElement('div'); t.id = 'mu-tiles'; $('knock').textContent = 'Choose pets'; $('keep').textContent = 'New device'; } const home = Hub.on(), L = ['friends', 'visits', 'knock', 'styles', 'sounds', 'keep'].map($).filter(Boolean);
   for (const b of L) { if (!b.querySelector('canvas')) { const c = menuArt(b.id); c.setAttribute('aria-hidden', 'true'); b.prepend(c); } b.hidden = !home && !['sounds', 'styles'].includes(b.id); }
+  for (const b of L) backTo(openMenu, b); for (const id of ['looks', 'paper']) backTo(() => { openMenu(); $('styles').click(); }, $(id));
   t.append(...L); sounds.body.append(...['fxrow', 'volrow', 'tunerow', 'songs'].map($)); styles.body.append(...['looks', 'paper', 'effects'].map($)); menu.body.append(...['again', 'home'].map($), t, ...[$('admin')].filter(Boolean));
 }
 $('fxmute').onclick = () => { sound = !(sound && fxVol); if (sound) fxVol ||= 70; wake(); loud(); showSound(); if (sound) sample(); save(); };
