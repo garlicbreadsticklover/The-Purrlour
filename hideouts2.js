@@ -293,7 +293,8 @@ HIDEOUTS.push(P => {
   }
   const apple = (x, y, k) => { edge(x, y, 4, 4, (a, b) => a + b < -2 ? tint(k, 1.3) : a > 1 ? tint(k, .8) : k, tint(k, .55)); R(x, y - 5, 1, 2, '#6b4e3a'); };
   const leafHeap = (x, y, w, h, G) => { const L = []; for (let i = 0; i < w * 1.1; i++) { const u = hash(i, 71) * 2 - 1, t = h * Math.sqrt(1 - u * u); L.push([w / 2 + 4 + u * w / 2, 6 + h - hash(i, 73) * t, 3]); } L.sort((a, b) => a[1] - b[1]); put(clumps('heap' + [w, h], w + 10, h + 12, G, L), x - w / 2 - 4, y - h - 4); };
-  const both = f => ({ paint: () => { big = true; f(); }, rich: () => { big = false; f(); } });
+  const both = f => ({ paint: () => { big = true; f(true); }, rich: () => { big = false; f(false); } });
+  P.more = { tint, blend, still, put, start, lure, dye, peep, sit, soft, back, nearby, slab, shade, sky, hills, cloud, basket, crate, pail, pillow, stack, hide1, clumps, foliage, tuft, blades, curtain, lantern, suitcase, sack, rock, logEnd, pot, straw, gift, barrelTub, hayBale, door, both, BOLD, CREAM, MOSS, OAK, PINE, GLAZE, odd: { has: k => odd.has(k) } }; // hideouts3.js paints with the same helpers
   return {
     scenes: [{
       name: 'The night train', spots: { r0: 'peek', r1: 'peek', sofa: 'peek', seat: 'open', low: 'peek', tray: 'open', trunk: 'peek', pic: 'peek', mail: 'peek' }, half: /^(r|u)\d|^t1/,

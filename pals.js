@@ -1,8 +1,8 @@
 // Friends on the Cat Match map: where everybody is, who is ahead, and how friends did on a level. Nothing extra goes online: the stars travel inside the house that friends can visit anyway.
 // Save 'rivals' (stays on this device): m { friend: 'stars of every level' }, was (how far this player was when the map was last open), at { friend: level }
 const Pals = (() => {
-  const N = 140, el = (tag, cls, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }, S = () => Bay.store('rivals') || {}, live = () => !Net.testing(), playing = () => Friends._.S().on === 1 && !!Friends._.S().list;
-  const stars = () => (Bay.store('match')?.stars || []).map(n => n >= 0 && n <= 3 ? n : 0).join('').replace(/0+$/, ''), front = s => { const i = (s + '0').indexOf('0'); return Math.min(N - 1, i); }, sum = s => [...s].reduce((a, b) => a + +b, 0), fine = s => typeof s === 'string' && /^[0-3]{0,140}$/.test(s);
+  const N = 200, el = (tag, cls, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }, S = () => Bay.store('rivals') || {}, live = () => !Net.testing(), playing = () => Friends._.S().on === 1 && !!Friends._.S().list;
+  const stars = () => (Bay.store('match')?.stars || []).map(n => n >= 0 && n <= 3 ? n : 0).join('').replace(/0+$/, ''), front = s => { const i = (s + '0').indexOf('0'); return Math.min(N - 1, i); }, sum = s => [...s].reduce((a, b) => a + +b, 0), fine = s => typeof s === 'string' && /^[0-3]{0,200}$/.test(s);
   const made = (id, me) => { const n = Math.max(1, Math.min(N - 1, front(me) + ({ test: 2, test2: -3, test3: 2 }[id] ?? 6))); return Array.from({ length: n }, (_, i) => 1 + (i * 7 + id.length) % 3).join(''); }; // the pretend friends of Admin
   function all() { // friends whose stars are known, the one who is ahead first
     if (!playing()) return []; const m = S().m || {}, me = stars(); return Friends._.S().list.map(f => ({ f, s: /^test/.test(f.id) ? made(f.id, me) : m[f.id] })).filter(o => fine(o.s)).map(o => ({ ...o.f, s: o.s, at: front(o.s), n: sum(o.s) })).sort((a, b) => b.at - a.at || b.n - a.n);

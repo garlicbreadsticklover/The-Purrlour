@@ -1,16 +1,17 @@
 // Postcards: every place you finish in Where's Whiskers and Something's Fishy gives a postcard for that game's album, and a paw for each level finished there.
-// Saved as `postcards`: { seek: { place: levels as bits }, differ: {...}, paid: { seek: 1 = all places, 2 = all paws } }. The two games only tell it who won, and draw the pictures (shot).
+// Saved as `postcards`: { seek: { place: levels as bits }, differ: {...}, paid: { seek: 1 = all places, 2 = all paws }, gold: { seek: 1 = the album has a gold edge } }. The two games only tell it who won, and draw the pictures (shot).
 const Postcards = (() => {
   const PAY = [60, 150], LV = ['Easy', 'Medium', 'Hard', 'Expert'], game = g => g === 'seek' ? Seek : Differ, scenes = g => game(g)._.SCENES, object = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
   const paws = m => [0, 1, 2, 3].filter(i => m >> i & 1).length;
   function read() { // only places that are still in the game, whatever the save says
-    const d = object(Bay.store('postcards')), out = { paid: {} }; for (const g of ['seek', 'differ']) { const o = object(d[g]); out[g] = {}; for (const s of scenes(g)) if (Object.hasOwn(o, s.name) && o[s.name] > 0 && o[s.name] & 15) out[g][s.name] = o[s.name] & 15; const p = object(d.paid)[g]; out.paid[g] = Number.isInteger(p) ? p & 3 : 0; } return out;
+    const d = object(Bay.store('postcards')), out = { paid: {}, gold: {} }; for (const g of ['seek', 'differ']) { const o = object(d[g]); out[g] = {}; for (const s of scenes(g)) if (Object.hasOwn(o, s.name) && o[s.name] > 0 && o[s.name] & 15) out[g][s.name] = o[s.name] & 15; const p = object(d.paid)[g], had = Number.isInteger(p) ? p & 3 : 0, all = scenes(g).length, L = Object.values(out[g]); out.gold[g] = had & 2 || object(d.gold)[g] ? 1 : 0; out.paid[g] = had & ((L.length === all ? 1 : 0) | (L.reduce((s, m) => s + paws(m), 0) === all * 4 ? 2 : 0)); }
+    return out; // after new places came, the album has a new goal to pay for. A gold edge stays
   }
   const count = (g, d = read()) => { const L = Object.values(d[g]), all = scenes(g).length; return { n: L.length, all, p: L.reduce((s, m) => s + paws(m), 0), top: all * 4 }; };
   let last = null; // what the round that was just won brought: { g, name, what, pay }
   function won(g, name, lv) { // any finished round, today's puzzle too
     const d = read(), had = d[g][name] || 0, m = had | 1 << lv; last = { g, name, what: !had ? 'card' : m !== had ? 'paw' : '', pay: 0 }; if (m === had) return; d[g][name] = m;
-    const c = count(g, d); [c.n === c.all, c.p === c.top].forEach((ok, i) => { if (ok && !(d.paid[g] >> i & 1)) { d.paid[g] |= 1 << i; last.pay = PAY[i]; last.paws = i; } }); Bay.store('postcards', d); if (last.pay) Decor.give(last.pay);
+    const c = count(g, d); [c.n === c.all, c.p === c.top].forEach((ok, i) => { if (ok && !(d.paid[g] >> i & 1)) { d.paid[g] |= 1 << i; if (i) d.gold[g] = 1; last.pay = PAY[i]; last.paws = i; } }); Bay.store('postcards', d); if (last.pay) Decor.give(last.pay);
   }
   function next(g, S, seen, lv) { // which places may come next: without a postcard first, then without a paw on this level. Null: no wish
     const o = read()[g]; let L = S.filter(s => !o[s.name]); if (!L.length) L = S.filter(s => !(o[s.name] >> lv & 1)); if (!L.length) return null;
@@ -72,8 +73,8 @@ const Postcards = (() => {
   }
   const pic = (name, m) => `<canvas aria-hidden="true"${m ? ` data-pic="${name}"` : ''}></canvas>`, row = m => `<span role="img" aria-label="${paws(m)} of 4 paws">${LV.map((_, i) => `<i class="pc-i${m >> i & 1 ? ' l' + i : ''}"></i>`).join('')}</span>`;
   function show() {
-    const d = read(), c = count(on, d), y = box.body.scrollTop, got = c.n > 0, paid = d.paid[on]; box.el.classList.toggle('gold', c.p === c.top);
-    box.body.innerHTML = `<p class="pc-sum">${c.n} of ${c.all} places, ${c.p} of ${c.top} paws</p>${got ? '' : '<p class="pc-tip">Every place you finish sends you a postcard. Each level you finish there adds a paw.</p>'}<div class="pc-grid ${on}">${scenes(on).map((s, i) => { const m = d[on][s.name] || 0; return `<button class="pc-card${m ? '' : ' no'}" data-card="${i}">${pic(s.name, m)}<b>${m ? s.name : 'Not found yet'}</b>${row(m)}</button>`; }).join('')}</div><p class="pc-end"><span>${paid & 1 ? `All ${c.all} places found!` : `All ${c.all} places: ${PAY[0]} coins.`}</span><span>${paid & 2 ? `All ${c.top} paws, and a gold edge!` : `All ${c.top} paws: ${PAY[1]} coins and a gold edge.`}</span></p>`; box.body.scrollTop = y; pics();
+    const d = read(), c = count(on, d), y = box.body.scrollTop, got = c.n > 0, paid = d.paid[on]; box.el.classList.toggle('gold', c.p === c.top || !!d.gold[on]);
+    box.body.innerHTML = `<p class="pc-sum">${c.n} of ${c.all} places, ${c.p} of ${c.top} paws</p>${got ? '' : '<p class="pc-tip">Every place you finish sends you a postcard. Each level you finish there adds a paw.</p>'}<div class="pc-grid ${on}">${scenes(on).map((s, i) => { const m = d[on][s.name] || 0; return `<button class="pc-card${m ? '' : ' no'}" data-card="${i}">${pic(s.name, m)}<b>${m ? s.name : 'Not found yet'}</b>${row(m)}</button>`; }).join('')}</div><p class="pc-end"><span>${paid & 1 ? `All ${c.all} places found!` : `All ${c.all} places: ${PAY[0]} coins.`}</span><span>${paid & 2 ? `All ${c.top} paws, and a gold edge!` : `All ${c.top} paws: ${PAY[1]} coins${d.gold[on] ? '' : ' and a gold edge'}.`}</span></p>`; box.body.scrollTop = y; pics();
   }
   function running(g) { // your own round, if there is something in it to lose. While today's puzzle is open it waits in the save
     const G = game(g), d = object(Bay.store(g)), lv = LV[d.lv] ? d.lv : 0, q = object(G.today() ? d.all?.[lv] : G._.state()), all = (q.set || q.diff)?.length || 0, n = q.got?.length || 0; return { lv, left: n && n < all ? all - n : 0, name: q.s };

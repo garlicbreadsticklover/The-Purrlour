@@ -223,7 +223,7 @@ const Differ = (() => {
     }
   }];
 
-  // More rooms and the things in them come from places.js. It draws with the same brushes as here. An extra thing can say it has a clear left and right (sided) or that it is more than one (plural)
+  // More rooms and the things in them come from places.js and places2.js. New ones only at the end: the postcards count from the front. It draws with the same brushes as here. An extra thing can say it has a clear left and right (sided) or that it is more than one (plural)
   const PENS = { W, H, R, area, oval, edge, tint, ball, weave, boards, mix, dith, pick, n, lathe, blob, leaf, bloom, ring, pot, soil, fruit, plank, pane, tones, eyes, K, SKY, PAINT, TONE, TONES, LEAF, SAGE, WOOD, BREAD, WHITE, IRON, RED, YARN, get q() { return q; } }, FIRST = SCENES.length, MANYOF = ['tulips', 'pancakes', 'boots', 'macaron'];
   for (const f of window.PLACES || []) { const { kinds = {}, scenes = [], sided = [], plural = [] } = f(PENS); Object.assign(KIND, kinds); SCENES.push(...scenes); SIDED.push(...sided); MANYOF.push(...plural); }
 
@@ -254,7 +254,7 @@ const Differ = (() => {
     p.w = p.r - p.x + 1; p.h = p.b - p.y + 1; p.cx = p.x + p.w / 2; p.cy = p.y + p.h / 2; return p;
   }
   function shot(name) { // one of the pictures with a few cats in it, for its postcard
-    const s = SCENES.find(s => s.name === name), k = SCENES.indexOf(s) * 5, L = [...ALL.slice(k), ...ALL.slice(0, k)], cats = {}; for (const [p, max] of Object.entries(s.cats)) { const i = L.findIndex(c => { const e = K.bare(c); return max === 'peek' ? FIT.includes(c.pose) && e.w <= 38 : e.h <= max && e.w <= 44; }); if (i >= 0) cats[p] = L.splice(i, 1)[0].id; }
+    const s = SCENES.find(s => s.name === name), at = SCENES.indexOf(s) * 5, k = at < 80 ? at : at % ALL.length, L = [...ALL.slice(k), ...ALL.slice(0, k)], cats = {}; for (const [p, max] of Object.entries(s.cats)) { const i = L.findIndex(c => { const e = K.bare(c); return max === 'peek' ? FIT.includes(c.pose) && e.w <= 38 : e.h <= max && e.w <= 44; }); if (i >= 0) cats[p] = L.splice(i, 1)[0].id; }
     return warm(paint(lay(s, 7, cats)), s.light);
   }
   function where(o, first, id, how) { // for a cat that fell asleep the box is the whole cat, so a tap anywhere on it counts

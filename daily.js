@@ -1,5 +1,5 @@
 // The daily puzzle: one short puzzle a day made from the date, and a calendar that collects a stamp for each finished one.
-// If I Fits (puzzle mode): the same kind of puzzles, numbered, one after another whenever you like. S.daily.free holds the number and S.daily.lv the level (0 easy, 1 medium, 2 hard).
+// If I Fits, "Mix it up" (the numbered levels are in fits.js): the same kind of puzzles, numbered, one after another whenever you like. S.daily.free holds the number and S.daily.lv the level (0 easy, 1 medium, 2 hard).
 const Daily = (() => {
 /* ---------- today's puzzle ---------- */
 // Little pictures the board starts with. a, b, c are three colors that change from day to day.
@@ -145,10 +145,10 @@ function stamp(kind, n, z = 132) { // a soft wax seal: a gold star when all five
 }
 function board(b, gold, z = 124) { // a small picture of the board, in the look being used
   const [c, q] = canvas(z * 3, z * 3), was = g, s = (z - 8) / N; g = q;
-  try { g.scale(3, 3); g.fillStyle = shadeOf(76, 11); g.fillRect(0, 0, z, z); for (let i = 0; i < N * N; i++) { const x = 4 + i % N * s, y = 4 + (i >> 3) * s; g.fillStyle = shadeOf(70, 17); rr(x + .7, y + .7, s - 1.4, s - 1.4, s * .18); g.fill(); if (b[i]) block(x, y, s, b[i], ''); } for (const i of gold || []) star(4 + (i % N + .5) * s, 4 + ((i >> 3) + .5) * s, s * .36); } finally { g = was; }
+  try { g.scale(3, 3); g.fillStyle = shadeOf(76, 11); g.fillRect(0, 0, z, z); for (let i = 0; i < N * N; i++) { const x = 4 + i % N * s, y = 4 + (i >> 3) * s; g.fillStyle = shadeOf(70, 17); rr(x + .7, y + .7, s - 1.4, s - 1.4, s * .18); g.fill(); if (b[i] < 0) Fits.cell(b[i], x, y, s, i); else if (b[i]) block(x, y, s, b[i], ''); } for (const i of gold || []) star(4 + (i % N + .5) * s, 4 + ((i >> 3) + .5) * s, s * .36); } finally { g = was; }
   c.setAttribute('aria-hidden', 'true'); return c;
 }
-const boardOf = p => { const b = Array(N * N).fill(0); p.cells.forEach(({ i, c }) => b[i] = mark(c, 0)); return board(b, p.gold); };
+const boardOf = p => { const b = Array(N * N).fill(0); p.cells.forEach(({ i, c }) => b[i] = c < 0 ? c : mark(c, 0)); return board(b, p.gold); };
 /* ---------- days ---------- */
 const two = n => String(n).padStart(2, '0'), key = (y, m, d) => y + '-' + two(m + 1) + '-' + two(d), today = () => { const d = new Date; return key(d.getFullYear(), d.getMonth(), d.getDate()); };
 const dateOf = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12); }, named = (day, how) => dateOf(day).toLocaleDateString('en-US', how);
@@ -162,7 +162,7 @@ let tab = 'day'; // which half of the sheet is showing: 'day' or 'free'
 let cal, end, page = null, fresh = '', seen = '', timer = 0; // fresh: a day whose stamp has not landed in the calendar yet
 function check(quiet) { // a new day may have started while the game was open
   const day = today(); if (seen === day) return; const later = seen; seen = day; if (!later || quiet) return; Bay.say('newday');
-  if (!cal.el.hidden) { page = null; fill(); } else if (S.daily && !S.daily.free && !S.over && S.daily.day !== day) Bay.toast('A new puzzle is ready', 'Finish this one first if you like.');
+  if (!cal.el.hidden) { page = null; fill(); } else if (S.daily && !S.daily.free && !S.daily.level && !S.over && S.daily.day !== day) Bay.toast('A new puzzle is ready', 'Finish this one first if you like.');
 }
 function begin(day) {
   const p = make(day), b = book(); if (!b.first || day < b.first) { b.first = day; Bay.store('days', b); }
@@ -174,13 +174,13 @@ function thud() { noise(skin, 'place', .2, .8); Bay.chime([392, 523, 659], .035)
 /* ---------- the goal while playing ---------- */
 let shown = '';
 function goal(pop) {
-  const D = S.daily, el = $('goal'); if (!D) { el.replaceChildren(); shown = ''; return; }
+  const D = S.daily, el = $('goal'); if (D?.level) return; if (!D) { el.replaceChildren(); shown = ''; return; }
   const t = T[D.type], left = D.limit - D.used, blocks = S.b.filter(v => v).length, now = D.type === 'empty' ? blocks : Math.min(D.got, D.target), x = D.type === 'combo' ? 'x' : '';
   el.innerHTML = `${t.label}<div>${t.icon}<span>${x}${now}${D.type === 'empty' ? '' : `<small>/${x}${D.target}</small>`}</span></div><span class="${left <= 3 && !S.won ? 'dp-few' : ''}">${D.free ? '#' + D.free + ' · ' : ''}${left === 1 ? '1 piece' : left + ' pieces'}${D.free ? '' : ' left'}</span>`;
   if (pop && shown !== '' && (D.type === 'empty' ? now < shown : now > shown)) el.querySelector('div').classList.add('dp-pop'); shown = now;
 }
 function placed(e) {
-  if (!e.daily || !S.daily) return; const r = step(S, e), D = S.daily; if (r === 'win') won(e); else if (r === 'lose') { S.over = true; S.t = [null, null, null]; overAt = performance.now(); lost('That was the last piece.'); } goal(true);
+  if (!e.daily || !S.daily || S.daily.level) return; const r = step(S, e), D = S.daily; if (r === 'win') won(e); else if (r === 'lose') { S.over = true; S.t = [null, null, null]; overAt = performance.now(); lost('That was the last piece.'); } goal(true);
 }
 function cheer(e) { if (!e.cleared) { words.push({ m: 'You did it!', x: W / 2, y: by + cell * 1.5, s: cell * 1.05, c: '#ffd35c', t: performance.now() + 380, life: 1300 }); Bay.chime([523, 659, 784, 1047], .045); } }
 function wonFree(e) { // no stamp here: just on to the next one
@@ -217,18 +217,19 @@ function lost(why) {
 }
 let tabs, stay = false; // true when a button already decides where to go next
 function finish(ended, wait, show) { clearTimeout(timer); timer = setTimeout(() => { if (S !== ended || !cal.el.hidden || Hub.on()) return; show(); stay = false; end.open(); end.body.scrollTop = 0; end.body.querySelector('.dp-go').focus({ preventScroll: true }); }, calm ? 700 : wait); }
-const leave = () => { if (stay) { stay = false; return; } if (S.daily && S.over) Bay.home(); };
+const leave = () => { if (stay) { stay = false; return; } if (S.daily && !S.daily.level && S.over) Bay.home(); };
 /* ---------- the sheet: today's puzzle with its calendar, or puzzle mode ---------- */
 function fill() {
-  tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); tab === 'free' ? fillFree() : fillDay();
+  tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.tab === (tab === 'mix' ? 'free' : tab); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); tab === 'free' ? Fits.fill(cal, () => { stay = true; }, () => { tab = 'mix'; fill(); cal.body.scrollTop = 0; }) : tab === 'mix' ? fillFree() : fillDay();
 }
 function fillFree() {
   const lv = saved().lv, f = track(lv), p = numbered(f.n, lv), t = T[p.type], w = waitingFree(lv), left = w ? w.daily.limit - w.daily.used : p.limit;
-  cal.body.innerHTML = `<div class="dp-lv" role="radiogroup" aria-label="Level">${LEVELS.map((l, i) => `<button role="radio" aria-checked="${i === lv}" tabindex="${i === lv ? 0 : -1}">${l}</button>`).join('')}</div><p class="dp-about">${ABOUT[lv]}</p>
+  cal.body.innerHTML = `<button class="row ft-up">Back to the levels</button><div class="dp-lv" role="radiogroup" aria-label="Level">${LEVELS.map((l, i) => `<button role="radio" aria-checked="${i === lv}" tabindex="${i === lv ? 0 : -1}">${l}</button>`).join('')}</div><p class="dp-about">${ABOUT[lv]}</p>
 <div class="dp-now"><div><p>Puzzle ${f.n}</p><b>${t.say(p.target)}</b><p>${t.how}</p><p>${w ? left + (left === 1 ? ' piece' : ' pieces') + ' left.' : 'You get ' + left + ' pieces.'}</p></div></div>
 <button class="dp-go">${w ? 'Keep going' : 'Play'}</button><button class="dp-skip">Skip this puzzle</button>
 <p class="dp-sum">${f.done ? count(f.done) + ' on ' + LEVELS[lv].toLowerCase() + '.' : 'Play as many as you like.'}</p>`;
   const lvs = [...cal.body.querySelectorAll('.dp-lv button')], go = i => { if (i === lv) return; setLevel(i); fill(); cal.body.querySelector('[aria-checked=true]').focus({ preventScroll: true }); }; lvs.forEach((b, i) => { b.onclick = () => go(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); go(mod(i + d, 3)); } }; });
+  cal.body.querySelector('.ft-up').onclick = () => { tab = 'free'; fill(); cal.body.scrollTop = 0; };
   cal.body.querySelector('.dp-now').prepend(w ? board(w.b, w.gold) : boardOf(p));
   cal.body.querySelector('.dp-go').onclick = () => { stay = true; cal.close(); const q = waitingFree(lv); if (!q) beginFree(track(lv).n, lv); else if (S !== q) Bay.resume(SLOTS[lv]); Hub.go('game'); };
   cal.body.querySelector('.dp-skip').onclick = e => { if (w?.daily.used && !Bay.sure(e.currentTarget)) return; const on = S.daily?.free && lvOf(S.daily) === lv; onward(f.n, lv); if (on) beginFree(track(lv).n, lv); fill(); cal.body.querySelector('.dp-skip').focus({ preventScroll: true }); };
@@ -256,12 +257,12 @@ function init() {
   end = Bay.sheet('Puzzle finished!'); end.closed = leave; end.el.querySelector('.shut').textContent = 'Back to Nine Lines';
   for (const o of [cal, end]) o.el.style.gridTemplateRows = 'minmax(0,1fr)'; // keeps a tall sheet inside a short screen, so its middle scrolls
   end.el.addEventListener('click', e => { if (e.target === end.el) e.stopPropagation(); }, true); // a stray tap beside the card should not leave the puzzle
-  Bay.on('place', placed); Bay.on('over', e => { if (e.daily && !S.won) lost('No piece fits any more.'); }); Bay.on('enter', () => { shown = ''; goal(); });
+  Bay.on('place', placed); Bay.on('over', e => { if (e.daily && !S.won && !S.daily.level) lost('No piece fits any more.'); }); Bay.on('enter', () => { shown = ''; goal(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); setInterval(check, 60000); check(); goal();
 }
 return { init, reload() { fresh = seen = ''; check(true); }, open: which => open(null, which), board, star, landed: day => { fresh = day; }, stamps: () => stamps(total(book())),
   play() { const day = today(), q = pending(day); check(true); if (!q) { if (Todays.done('blocks')) return open(); begin(day); } else if (S !== q) Bay.resume(); Hub.go('game'); },
   today() { const d = today(), p = make(d), w = pending(d); return { done: Todays.done('blocks'), on: !!w?.daily.used, goal: T[p.type].say(p.target), left: w ? w.daily.limit - w.daily.used : p.limit, pic: () => w ? board(w.b, w.gold) : boardOf(p) }; },
   free() { const lv = saved().lv, n = track(lv).n, w = waitingFree(lv); return { lv, n, on: !!w?.daily.used, left: w ? w.daily.limit - w.daily.used : 0, pic: () => w ? board(w.b, w.gold) : boardOf(numbered(n, lv)) }; },
-  retry() { if (S.daily) S.daily.free ? beginFree(S.daily.free, lvOf(S.daily)) : begin(S.daily.day); }, make, numbered, build, step };
+  retry() { if (S.daily?.level) Fits.start(S.daily.level); else if (S.daily) S.daily.free ? beginFree(S.daily.free, lvOf(S.daily)) : begin(S.daily.day); }, make, numbered, build, step, boardOf, T, mixed: () => { const lv = saved().lv, w = waitingFree(lv); return w?.daily.used ? `${LEVELS[lv]} puzzle ${w.daily.free} is waiting.` : ''; } };
 })();

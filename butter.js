@@ -70,7 +70,7 @@ function butterSlabs(now) { // under the ghost and the held piece, over the boar
   if (buttery()) butterLoad();
   for (const p of pieces) {
     if (!p.butter || now < p.t) continue; const C = p.C, a = now - p.butter, end = C.rel + C.up + C.stay, D = Math.min(devicePixelRatio || 1, 3), px = v => Math.round(v * D) / D;
-    if (!C.cut && p.at.some(i => S.b[i])) C.cut = now; // someone plays on into these squares: the new piece stays on top and the butter makes room
+    if (!C.cut && p.at.some(i => S.b[i] > 0)) C.cut = now; // someone plays on into these squares: the new piece stays on top and the butter makes room
     const u = Math.max(0, (a - end) / C.gone), o = (1 - butterEase(u * 1.5)) * (C.cut ? Math.max(0, 1 - (now - C.cut) / 150) : 1); if (o <= 0 && (C.cut || !u)) continue;
     g.save(); if (C.cut) { g.beginPath(); g.rect(0, 0, W, H); for (const i of p.at) if (S.b[i]) g.rect(bx + i % N * cell, by + Math.floor(i / N) * cell, cell, cell); g.clip('evenodd'); }
     if (u) { g.globalAlpha = .5 * Math.sin(Math.PI * Math.min(1, u)) * (C.cut ? o : 1); p.at.forEach((i, n) => { const s = cell * (.95 + .5 * u); g.drawImage(butterPic('puff', REAL[23].c[(p.vs[n] & 7) - 1]), bx + (i % N + .5) * cell - s / 2, by + (Math.floor(i / N) + .55 - .3 * u) * cell - s / 2, s, s); }); }

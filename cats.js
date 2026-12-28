@@ -173,7 +173,7 @@ const CatArt = (() => {
 // Cells that belong to the same cat, grouped. If a cleared line takes part of a cat, what's left becomes a smaller whole cat.
 function litter(b, n = 8) {
   const seen = new Set(), out = [];
-  b.forEach((v, i) => { if (!v || seen.has(i)) return; const id = v >> 7, all = [i]; seen.add(i);
+  b.forEach((v, i) => { if (!(v > 0) || seen.has(i)) return; const id = v >> 7, all = [i]; seen.add(i);
     if (id) for (let j = 0; j < all.length; j++) { const x = all[j] % n, y = Math.floor(all[j] / n); for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) { const k = (y + c) * n + x + a; if (x + a >= 0 && x + a < n && y + c >= 0 && y + c < n && !seen.has(k) && b[k] >> 7 === id && (b[k] & 7) === (v & 7)) { seen.add(k); all.push(k); } } }
     const xs = all.map(k => k % n), ys = all.map(k => Math.floor(k / n)), x = Math.min(...xs), y = Math.min(...ys); out.push({ v, id, all, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1, cells: all.map((k, j) => [xs[j] - x, ys[j] - y]) }); });
   return out;

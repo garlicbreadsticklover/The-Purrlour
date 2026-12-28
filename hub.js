@@ -8,7 +8,7 @@ const Hub = (() => {
   let el, page, bar, top, sign, tab = null, st;
 
   /* ---------- today's tasks ---------- */
-  const EXTRA = [['seek', 'Find everybody in Where’s Whiskers?'], ['match', 'Win a level of Cat Match'], ['two', 'Clear 2 lines at once', 'main'], ['differ', 'Win Something’s Fishy'], ['unwind', 'Unwind a picture in Unfurled'], ['merge', 'Make a 576 cat in Cat Merge'], ['combo', 'Get an x3 combo', 'main']].map(([k, name, go]) => ({ k, name, need: 1, go: go || k })), WIN = 8; // the big one of the day comes from a different game each time. WIN: a won game counts as much as so many lines
+  const EXTRA = [['seek', 'Find everybody in Where’s Whiskers?'], ['match', 'Win a level of Cat Match'], ['two', 'Clear 2 lines at once', 'main'], ['differ', 'Win Something’s Fishy'], ['unwind', 'Unwind a picture in Unfurled'], ['merge', 'Win a level or make a 576 in Cat Merge'], ['combo', 'Get an x3 combo', 'main']].map(([k, name, go]) => ({ k, name, need: 1, go: go || k })), WIN = 8; // the big one of the day comes from a different game each time. WIN: a won game counts as much as so many lines
   const day = () => new Date().toLocaleDateString('en-CA'), keep = () => Bay.store('tasks', st);
   function read() { const d = Bay.store('tasks'); st = d?.day === day() ? { ...d, n: { ...d.n }, pets: Array.isArray(d.pets) ? d.pets : [], got: { ...d.got } } : { day: day(), n: {}, pets: [], got: {} }; }
   function now() { if (st.day !== day()) read(); return st; }
@@ -26,7 +26,7 @@ const Hub = (() => {
   /* ---------- pages ---------- */
   const started = q => q && !q.over && (q.score > 0 || q.b.some(v => v)), main = () => { const q = Bay.waiting('main'); return started(q) ? q : null; };
   const current = () => S.daily && !S.over ? S : main(); // what "Keep going" returns to
-  const title = D => D.free ? `${LEVELS[D.lv ?? 1]} puzzle ${D.free}` : 'Daily Treats';
+  const title = D => D.level ? `Level ${D.level}` : D.free ? `${LEVELS[D.lv ?? 1]} puzzle ${D.free}` : 'Daily Treats';
   const card = (pic, name, text, go, more = '') => `<button class="hb-card" data-go="${go}"><span class="hb-pic" data-pic="${pic}"></span><span class="hb-text"><b>${name}</b><span>${text}</span>${more}</span></button>`;
   const house = r => { const short = r.cost - Decor.purse(); // a cat room for sale: a picture, what it brings, and its price
     return `<div class="hb-card hb-tile hb-house"><span class="hb-pic" data-pic="house-${r.id}"></span><span class="hb-text"><b>${r.name}</b><span>${r.mine ? `${r.here} of ${r.cats} cats live here.` : `${r.cats} new cats. ${short > 0 ? `You need ${Decor.coins(short).replace(' ', ' more ')}.` : ''}`}</span></span><span class="hb-two">${r.mine ? `<button class="hb-get" data-go="house-${r.id}">Visit</button>` : `<button class="hb-get quiet" data-go="house-${r.id}" aria-label="Look inside the ${r.name.toLowerCase()}">Look</button><button class="hb-get" data-house="${r.id}"${short > 0 ? ' disabled' : ''} aria-label="Buy the ${r.name.toLowerCase()} for ${Decor.coins(r.cost)}"><span class="dc-coin">${r.cost}</span></button>`}</span></div>`; };
@@ -52,11 +52,11 @@ const Hub = (() => {
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
   const PAGES = {
     play() {
-      const m = main(), f = Daily.free();
+      const m = main(), f = Fits.about();
       const tile = (pic, name, text, go, more) => card(pic, name, text, go, more).replace('hb-card"', `hb-card hb-tile" aria-label="${name}. ${text} ${more.replace(/<[^>]*>/g, '')}"`), row = (name, L, cls = '') => `<div class="hb-swipe scroll${cls}" role="group" aria-label="${name}">${L.join('')}</div>`; // big pictures side by side. The next one peeks in, so you can see that there is more to swipe to
       const chip = (t, say) => /^(Up to|Level 1 of|No rush|(Easy|Medium) puzzle 1$)/.test(t) ? `<small class="hb-say">${say}</small>` : `<i class="hb-chip">${t}</i>`; // what you do in it, until there is something of yours to show
       return '<h2>Play</h2><h3 class="first">Cat games</h3>' + row('Cat games', [tile('seek', 'Where’s Whiskers?', 'Find all the cats hiding in the room.', 'seek', chip(Seek.begun() ? `${Seek.left()} to find` : Postcards.chip('seek') || 'Up to 24 coins', 'Spot the hidden cats')), tile('differ', 'Something’s Fishy', 'See what is missing in the second picture.', 'differ', chip(Differ.begun() ? `${Differ.left()} to find` : Postcards.chip('differ') || 'Up to 24 coins', 'Find what changed')), tile('match', 'Cat Match', 'Swap cats to line up three of the same.', 'match', chip(Match.chip(), 'Line up three cats')), tile('merge', 'Cat Merge', 'Slide two of the same cat together to make a new one.', 'merge', chip(Merge.chip(), 'Join two of the same')), tile('unwind', 'Unfurled', 'Your cat unwinds pictures made of yarn.', 'unwind', chip(Unwind.chip(), 'Unwind the yarn'))], ' pick cats')
-        + '<h3>Block games</h3>' + row('Block games', [tile('main', 'Nine Lines', 'Keep going until you run out of room.', 'main', chip(m ? `Score ${num(m.score)}` : best ? `Best ${num(best)}` : 'No rush', 'Fill lines, no end')), tile('free', 'If I Fits', 'Short puzzles, one after another.', 'free', chip(`${LEVELS[f.lv]} puzzle ${f.n}`, 'Short block puzzles'))], ' pick small');
+        + '<h3>Block games</h3>' + row('Block games', [tile('main', 'Nine Lines', 'Keep going until you run out of room.', 'main', chip(m ? `Score ${num(m.score)}` : best ? `Best ${num(best)}` : 'No rush', 'Fill lines, no end')), tile('free', 'If I Fits', `${f.of} levels with a picture on the board.`, 'free', chip(f.done ? `Level ${f.n}` : `Level 1 of ${f.of}`, `${f.of} little levels`))], ' pick small');
     },
     today() { // one half has the five puzzles, the other the gift and the small tasks
       const n = waiting(), puz = part === 'puzzles';
