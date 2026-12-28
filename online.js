@@ -1,9 +1,9 @@
-// The online part, for pets that visit other houses. Talks to Firebase with plain requests, only after the player said yes (see visits.js).
+// The online part, for pets that visit other houses and for friends. Talks to Firebase with plain requests, only after the player said yes (see visits.js and friends.js).
 // Everything may fail at any time: whoever calls this just goes on without it.
 const Net = (() => {
   const KEYS = 'AIzaSyBdYD6Wr10TBgja50PJ7Z0Y0Rc5G79njCg', ID = 'https://identitytoolkit.googleapis.com/v1/accounts:', DB = 'https://firestore.googleapis.com/v1/projects/purrlour/databases/(default)/documents';
   const can = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname); // inside the Claude page nothing outside can be reached
-  let me = null; // { id, again, pass, till }: a random number for this copy of the game. Not part of the backup code
+  let me = null; // { id, again, pass, till }: a random number for this copy of the game. It is part of the backup code, so that friends stay when the game moves to another phone
   async function ask(url, how = {}, wait = 12000) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), wait);
     try { const r = await fetch(url, { ...how, signal: stop.signal, referrerPolicy: 'no-referrer', credentials: 'omit' }), d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error('online ' + r.status), { code: r.status, why: d.error?.message || d[0]?.error?.message }); return d; } finally { clearTimeout(t); }
@@ -27,9 +27,10 @@ const Net = (() => {
     const L = await look('GREATER_THAN_OR_EQUAL', 'ASCENDING'); return L.length >= n ? L : [...L, ...await look('LESS_THAN', 'DESCENDING')];
   }
   const post = n => find('/notes/' + me.id, { from: [{ collectionId: 'from' }], limit: n });
-  async function forget() { // erases everything that is kept online
-    if (!me && !Bay.store('net')?.id) return; await ready(); await drop('guests/' + me.id); for (const n of await post(10)) await drop(`notes/${me.id}/from/${n.id}`);
-    await ask(`${ID}delete?key=${KEYS}`, json({ idToken: me.pass })); me = null; keep();
-  }
-  return { can, ready, put, drop, near, post, forget, id: () => me?.id };
+  const get = async path => { try { return open(await call('/' + path)); } catch (e) { if (e.code === 404) return null; throw e; } }, list = (at, collectionId, limit) => find('/' + at, { from: [{ collectionId }], limit });
+  const known = () => !!(me || Bay.store('net')?.id);
+  async function forget() { if (!known()) return; await ready(); await drop('guests/' + me.id); for (const n of await post(10)) await drop(`notes/${me.id}/from/${n.id}`); } // the visits
+  async function end() { if (!known()) return; await ready(); await ask(`${ID}delete?key=${KEYS}`, json({ idToken: me.pass })); me = null; keep(); } // the number itself, when nothing uses it any more
+  const testing = () => { try { return !!localStorage.getItem(KEY + '-real'); } catch { return false; } }; // the Admin window is in use: a pretend game never goes online
+  return { can, testing, ready, put, get, list, drop, near, post, forget, end, id: () => me?.id, reload() { me = null; } }; // reload: another game was put on this device
 })();

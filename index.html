@@ -840,7 +840,7 @@ songs.body.onclick = e => {
 $('songs').onclick = () => { listSongs(); songs.open(); songs.body.scrollTop = 0; };
 $('more').onclick = () => { wake(); if (drag) return; showSound(); showEffects(); $('again').textContent = S.daily ? 'Start this puzzle over' : 'Start Nine Lines over'; $('home').hidden = !S.daily || Hub.on(); $('again').hidden = Hub.on(); $('paper').hidden = $('looks').hidden = !Hub.on(); sortMenu(); menu.open(); };
 // The rows in three groups. Other files add their own rows, so this is done when the menu opens
-function sortMenu() { for (const [name, L] of [['Sound', ['fxrow', 'volrow', 'tunerow', 'songs']], ['Looks', ['looks', 'paper', 'effects']], ['Your game', ['again', 'home', 'knock', 'visits', 'keep', 'admin']]]) { const id = 'mu-' + name[0]; let h = $(id); if (!h) { h = document.createElement('h3'); h.id = id; h.className = 'mu-h'; h.textContent = name; } menu.body.append(h, ...L.map($).filter(Boolean)); } }
+function sortMenu() { for (const [name, L] of [['Sound', ['fxrow', 'volrow', 'tunerow', 'songs']], ['Looks', ['looks', 'paper', 'effects']], ['Your game', ['again', 'home', 'knock', 'visits', 'friends', 'keep', 'admin']]]) { const id = 'mu-' + name[0]; let h = $(id); if (!h) { h = document.createElement('h3'); h.id = id; h.className = 'mu-h'; h.textContent = name; } menu.body.append(h, ...L.map($).filter(Boolean)); } }
 $('fxmute').onclick = () => { sound = !(sound && fxVol); if (sound) fxVol ||= 70; wake(); loud(); showSound(); if (sound) sample(); save(); };
 $('volmute').onclick = () => { air = !(air && airVol); if (air) airVol ||= 60; wake(); breeze(); showSound(); save(); };
 $('again').onclick = () => { if (S.daily?.used && !S.over && !Bay.sure($('again'))) return; menu.close(); if (S.daily) Daily.retry(); else if (S.over || !S.score) restart(); else ask('restart'); };
@@ -927,7 +927,7 @@ function start(hot) {
 <script src="stories.js"></script><script src="tales.js"></script><script src="cheer.js"></script><script src="wishes.js"></script><script src="door.js"></script><script src="present.js"></script><script src="online.js"></script><script src="names.js"></script><script src="goal.js"></script>
 <script src="kin.js"></script>
 <script src="season.js"></script><script src="photo.js"></script>
-<script src="catroom.js"></script><script src="keepsakes.js"></script><script src="visits.js"></script>
+<script src="catroom.js"></script><script src="keepsakes.js"></script><script src="visits.js"></script><script src="friends.js"></script>
 <script src="perch.js"></script>
 <script src="daily.js"></script>
 <script src="backup.js"></script>

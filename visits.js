@@ -16,9 +16,9 @@ const Visits = (() => {
   const soft = async (path, o, more) => { if (more) try { await Net.put(path, { ...o, ...more }); return true; } catch (e) { if (e.code !== 403) throw e; } await Net.put(path, o); return !more; }; // if the online rules do not know names yet, the visit goes on without one
   let busy = false, tried = 0;
   async function sync(now) {
-    const s = S(); if (!Net.can || busy || navigator.onLine === false || !now && Date.now() - tried < 6e5) return; if (!s.wipe && s.on !== 1) return; tried = Date.now(); busy = true;
+    const s = S(); if (!Net.can || Net.testing() || busy || navigator.onLine === false || !now && Date.now() - tried < 6e5) return; if (!s.wipe && s.on !== 1) return; tried = Date.now(); busy = true;
     try {
-      if (s.wipe) { await Net.forget(); save({ wipe: 0 }); if (S().on !== 1) return; }
+      if (s.wipe) { if (s.wipe === 1) { await Net.forget(); save({ wipe: 2 }); } if (S().on !== 1 && !Friends.holds()) await Net.end(); save({ wipe: 0 }); if (S().on !== 1) return; }
       await Net.ready(); const me = Net.id(), d = day();
       if (s.sent !== d) { const L = pets().filter(CatRoom.knows), other = L.filter(c => c.id !== s.mine?.pet), c = s.again && L.find(c => c.id === s.mine?.pet) || (other.length ? other : L)[Math.random() * (other.length || L.length) | 0]; if (c) { const mine = { pet: c.id, kin: c.kin || (c.dog ? 'dog' : 'cat'), room: CatRoom._.HOUSE.find(r => r.cats.some(x => x.id === c.id)).id }; const nm = Names.show(s.name); const o = { ...mine, day: d, r: Math.random() }, all = await soft('guests/' + me, o, nm && { name: nm }); save({ mine, sent: all ? d : 0, again: all ? 0 : 1 }); } }
       const hide = s.hide || [], got = await Net.post(6), mail = got.filter(n => room(n.room) && TREATS[n.treat] && !hide.includes(n.id)); if (mail.length) { save({ news: [...mail.map(n => ({ pet: pets().some(c => c.id === n.pet) ? n.pet : null, room: n.room, treat: n.treat, day: d, who: Names.show(n.who) })), ...S().news || []].slice(0, 6) }); } for (const n of got) await Net.drop(`notes/${me}/from/${n.id}`);
@@ -45,12 +45,16 @@ const Visits = (() => {
   function tap(x, y) { if (!at || x < at.x - 3 || x > at.x + at.w + 3 || y < at.y - 10 || y > at.y + at.h + 3) return false; if (at.g) { glad = performance.now(); CatVoice.answer(at.g.pet, 0); } open(); return true; }
   const show = () => { if (box && !box.el.hidden && !box.body.querySelector('input:focus')) fill(); pill(); };
   // the button at the top of Home, only until today's guest was met. It takes the room there is: a sentence, a word or only the door
-  let sign = null, home = false; function pill(hub = sign?.parentNode, now = home) {
+  const pill = (...a) => { own(...a); if (typeof Friends !== 'undefined') Friends.pill(...a); }, calls = () => !!sign && !sign.hidden;
+  let sign = null, home = false; function own(hub = sign?.parentNode, now = home) {
     home = now; if (!hub) return; if (!sign) { make(); sign = el('button', 'hb-room vs-pill'); sign.type = 'button'; sign.setAttribute('aria-haspopup', 'dialog'); sign.onclick = open; hub.querySelector('.hb-room').after(sign); }
-    const g = guest(), v = g && pet(g), cam = hub.querySelector('.ph-cam'), mail = hub.querySelector('.ks-mail'), left = mail && !mail.hidden ? mail : hub.querySelector('.hb-room'); sign.hidden = !now || !v || !!S().met; if (sign.hidden) return;
+    const g = guest(), v = g && pet(g); sign.hidden = !now || !v || !!S().met; if (sign.hidden) return;
     if (sign.dataset.g !== g.id) { sign.dataset.g = g.id; sign.replaceChildren(shape(CatRoom.portrait(v, 2, true, 44), '#ffe3b0'), el('span')); sign.classList.add('new'); } // only its shape: who it is stays a surprise
-    const x = left.offsetLeft + left.offsetWidth + 8, t = sign.lastChild; sign.style.left = x + 'px'; const free = () => (cam && cam.offsetWidth ? cam.offsetLeft : hub.offsetWidth) - 15 - x; sign.setAttribute('aria-label', 'You have a visitor! See who it is'); sign.style.visibility = '';
-    for (const words of ['You have\na visitor!', 'Visitor!', '']) { t.textContent = words; t.hidden = !words; if (sign.offsetWidth <= free()) return; } if (cam) { cam.style.right = '8px'; if (sign.offsetWidth <= free() + 4) return; } sign.style.visibility = 'hidden';
+    sign.setAttribute('aria-label', 'You have a visitor! See who it is'); fit(sign, hub, ['You have\na visitor!', 'Visitor!', '']);
+  }
+  function fit(sign, hub, all) { // beside the room button, with the longest words that fit
+    const cam = hub.querySelector('.ph-cam'), mail = hub.querySelector('.ks-mail'), left = mail && !mail.hidden ? mail : hub.querySelector('.hb-room'), x = left.offsetLeft + left.offsetWidth + 8, t = sign.lastChild; sign.style.left = x + 'px'; if (cam) cam.style.right = ''; const free = () => (cam && cam.offsetWidth ? cam.offsetLeft : hub.offsetWidth) - 15 - x; sign.style.visibility = '';
+    for (const words of all) { t.textContent = words; t.hidden = !words; if (sign.offsetWidth <= free()) return; } if (cam) { cam.style.right = '8px'; if (sign.offsetWidth <= free() + 4) return; } sign.style.visibility = 'hidden';
   }
 
   /* ---------- the page ---------- */
@@ -63,7 +67,7 @@ const Visits = (() => {
 @media(min-width:700px) and (min-height:600px){.pane.vs>div{width:min(560px,100%)}.vs p{font-size:18px}.vs-book{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-height:480px){.pane.vs>div{width:min(620px,100%)}.vs-book{grid-template-columns:repeat(6,minmax(0,1fr))}}`;
   let box = null, rules = null; const el = (tag, cls, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }, go = (text, f, soft) => { const b = el('button', 'vs-go' + (soft ? ' soft' : ''), text); b.type = 'button'; b.onclick = f; return b; };
   function make() { if (box) return;  document.head.append(el('style', '', CSS)); box = Bay.sheet('Visiting pets'); rules = Bay.sheet('What is shared'); for (const b of [box, rules]) b.el.classList.add('vs'); const f = box.close; box.close = () => { if (rules.el.hidden) f(); };
-    const page = el('div', 'vs-page'); for (const t of ['Other players can see your username, which pet of yours is visiting, what kind of animal it is, which room it lives in, and the treats you give. That is all. Your own names for your pets, your photos and your scores stay here.', 'To bring pets to the right house, the game gets a random number from Firebase, a service by Google that keeps the visits. The number is used for nothing else: not for ads, and not to find out who you are. As with every web page, Google’s computers can see the internet address of your device.', 'You can turn visits off at any time. Then your number, your username online and your pet’s visit are erased. A treat you gave may stay until the other house has seen it.', 'If you tap “Report this name”, the name is sent to the maker of the game to look at, and that house will not visit you again.']) page.append(el('p', '', t)); rules.body.append(page); }
+    const page = el('div', 'vs-page'); for (const t of ['Other players can see your username, which pet of yours is visiting, what kind of animal it is, which room it lives in, and the treats you give. That is all. Your own names for your pets, your photos and your scores stay here.', 'To bring pets to the right house, the game gets a random number from Firebase, a service by Google that keeps the visits. The number is used for nothing else: not for ads, and not to find out who you are. As with every web page, Google’s computers can see the internet address of your device.', 'You can turn visits off at any time. Then your username and your pet’s visit are erased online, and your number too if you have not turned friends on. A treat you gave may stay until the other house has seen it.', 'If you tap “Report this name”, the name is sent to the maker of the game to look at, and that house will not visit you again.']) page.append(el('p', '', t)); rules.body.append(page); }
   const more = () => go('What is shared?', () => { rules.open(); rules.body.scrollTop = 0; }, true), name = id => room(id)?.name || 'Cozy room';
   function fill() {
     const s = S(), L = [], g = guest(), v = g && pet(g);
@@ -72,19 +76,19 @@ const Visits = (() => {
       if (v) { const who = el('div', 'vs-who'); who.append(CatRoom.portrait(v, 4)); L.push(who, el('p', '', s.fed ? `${v.name} loved the treat and left you 5 coins. They stay until tonight.` : `${v.name} is visiting ${g.who ? `from ${g.who}’s house` : 'today'}! ${g.who ? 'There' : 'In the house they come from'}, their room is the ${name(g.room).replace(/^the /i, '')}.`)); if (!s.fed) L.push(go('Give a treat', feed)); }
       else L.push(el('p', '', busy ? 'Looking down the street…' : navigator.onLine === false ? 'Visits need the internet. Everything else works without it.' : 'Nobody is at the door right now. Somebody may drop by later.'));
       if (v && g.who) L.push(go('Report this name', report, true));
-      { const me = Names.show(s.name), row = el('div', 'vs-me'); row.append(el('span', '', me ? 'Your username: ' : 'You have no username yet.')); if (me) row.firstChild.append(el('b', '', me)); if (naming) { L.push(el('h3', '', 'Your username'), ...field(), go('Save', () => { const n = typed(); if (n === null) return; naming = false; save({ name: n, sent: 0, again: 1 }); fill(); sync(true); })); } else { row.append(go(me ? 'Change' : 'Choose one', () => { naming = true; fill(); box.body.querySelector('input').scrollIntoView({ block: 'center' }); box.body.querySelector('input').focus(); })); L.push(row); } }
+      { const me = Names.show(s.name), row = el('div', 'vs-me'); row.append(el('span', '', me ? 'Your username: ' : 'You have no username yet.')); if (me) row.firstChild.append(el('b', '', me)); if (naming) { L.push(el('h3', '', 'Your username'), ...field(), go('Save', () => { const n = typed(); if (n === null) return; naming = false; save({ name: n, sent: 0, again: 1 }); fill(); sync(true); Friends.sync(true); })); } else { row.append(go(me ? 'Change' : 'Choose one', () => { naming = true; fill(); box.body.querySelector('input').scrollIntoView({ block: 'center' }); box.body.querySelector('input').focus(); })); L.push(row); } }
       if (s.news?.length) { L.push(el('h3', '', 'From your own visits')); const p = el('div', 'vs-page'); for (const n of s.news.slice(0, 3)) { const c = pets().find(c => c.id === n.pet); p.append(el('p', '', `${c ? c.name : 'Your pet'} got ${TREATS[n.treat]} ${n.who ? `at ${n.who}’s house, ` : ''}in ${n.who ? 'the room “' + name(n.room) + '”' : 'a house with ' + (/^(under|the)/i.test(name(n.room)) ? 'the room “' + name(n.room) + '”' : 'a ' + name(n.room).toLowerCase())}.`)); } L.push(p); }
       if (s.book?.length) { L.push(el('h3', '', 'Guest book')); const b = el('div', 'vs-book'); for (const g of s.book.filter(fine).slice(0, 24)) { const c = pet(g), e = el('span'); e.append(CatRoom.portrait(c, 2, true, 40), el('b', '', c.name)); if (g.who) e.append(el('small', '', g.who)); b.append(e); } L.push(b); }
-      L.push(more(), go('Turn visits off', () => turn(0), true));
+      if (Net.can) L.push(go('Friends', () => { box.close(); Friends.open(); }, true)); L.push(more(), go('Turn visits off', () => turn(0), true));
     }
     box.body.replaceChildren(...L);
   }
-  let naming = false; function field() { // where the username is typed
-    const d = el('div', 'vs-name'), i = el('input'), note = el('p', 'vs-note', 'Other players see it, so please do not use your real name.'), dice = go('Surprise me', () => { i.value = Names.idea(); i.oninput(); }, true); i.type = 'text'; i.maxLength = Names.MAX; i.id = 'vs-name'; i.placeholder = 'Your username'; i.setAttribute('aria-label', 'Your username'); i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocorrect', 'off'); i.setAttribute('autocapitalize', 'words'); i.enterKeyHint = 'done'; i.value = Names.show(S().name); note.setAttribute('aria-live', 'polite');
+  let naming = false; function field(id = 'vs-name') { // where the username is typed
+    const d = el('div', 'vs-name'), i = el('input'), note = el('p', 'vs-note', 'Other players see it, so please do not use your real name.'), dice = go('Surprise me', () => { i.value = Names.idea(); i.oninput(); }, true); i.type = 'text'; i.maxLength = Names.MAX; i.id = id; i.placeholder = 'Your username'; i.setAttribute('aria-label', 'Your username'); i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocorrect', 'off'); i.setAttribute('autocapitalize', 'words'); i.enterKeyHint = 'done'; i.value = Names.show(S().name); note.setAttribute('aria-live', 'polite');
     i.oninput = () => { note.textContent = 'Other players see it, so please do not use your real name.'; note.classList.remove('no'); }; i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; d.append(i, dice); return [d, note];
   }
-  function typed() { // the name, '' for none, or null when it may not be used
-    const i = box.body.querySelector('#vs-name'), note = box.body.querySelector('.vs-note'); if (!i || !i.value.trim()) return ''; const r = Names.check(i.value); if (r.name) return r.name; note.textContent = r.why; note.classList.add('no'); i.focus(); return null;
+  function typed(root = box.body) { // the name, '' for none, or null when it may not be used
+    const i = root.querySelector('.vs-name input'), note = root.querySelector('.vs-note'); if (!i || !i.value.trim()) return ''; const r = Names.check(i.value); if (r.name) return r.name; note.textContent = r.why; note.classList.add('no'); i.focus(); return null;
   }
   function report(e) {
     const g = guest(), b = e.target; if (!g) return; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Report it and never see this house again?'; return; }
@@ -98,5 +102,5 @@ const Visits = (() => {
   function open() { make(); naming = false; if (guest() && !S().met) { save({ met: 1 }); pill(); } fill(); box.open(); box.body.scrollTop = 0; sync(); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }); // a phone keeps the game open for days
   if (Net.can && typeof menu !== 'undefined') { const b = Object.assign(document.createElement('button'), { className: 'row', id: 'visits', textContent: 'Visiting pets' }); b.onclick = () => { menu.close(); open(); }; menu.body.append(b); }
-  return { props, tap, open, sync, on, pill, where: () => at, _: { S, save, guest, turn, day, asks, pet, TREATS, busy: () => busy } };
+  return { fit, calls, holds: () => S().on === 1 || S().wipe === 1, kit: { make, el, go, field, typed }, props, tap, open, sync, on, pill, where: () => at, _: { S, save, guest, turn, day, asks, pet, TREATS, busy: () => busy } };
 })();

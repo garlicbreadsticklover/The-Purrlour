@@ -1,6 +1,6 @@
 // Backups: turns everything you have earned into one piece of text (to copy, or to keep as a file) and loads it back.
 const Backup = (() => {
-const PARTS = ['cats', 'days', 'puzzles', 'home', 'tasks', 'seek', 'backdrop', 'menus', 'differ', 'match', 'merge', 'unwind', 'today', 'trail', 'postcards', 'keeper', 'season', 'visits'], MARK = 'BLOCKLING1'; // the saves kept next to the main one
+const PARTS = ['cats', 'days', 'puzzles', 'home', 'tasks', 'seek', 'backdrop', 'menus', 'differ', 'match', 'merge', 'unwind', 'today', 'trail', 'postcards', 'keeper', 'season', 'visits', 'friends', 'net'], MARK = 'BLOCKLING1'; // the saves kept next to the main one
 const count = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
 const sum = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }; // notices a code that was cut short or mistyped
 
@@ -9,7 +9,7 @@ function write() {
   const all = { at: new Date().toLocaleDateString('en-CA'), main: pack() }; for (const k of PARTS) all[k] = Bay.store(k);
   const b = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(all)))); return `${MARK}.${b}.${sum(b)}`;
 }
-const plain = v => v === null || typeof v === 'boolean' || (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' ? v.length < 300 && !/[<>&"]/.test(v) : Object.values(v).every(plain));
+const plain = v => v === null || typeof v === 'boolean' || (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' ? v.length < 1200 && !/[<>&"]/.test(v) : Object.values(v).every(plain));
 function read(text) { // the saved game, or null when this is not a whole backup
   try {
     const [, b, s] = text.replace(/\s+/g, '').match(/BLOCKLING1\.([\w+/=]+)\.(\w+)/); if (sum(b) !== s) return null;
@@ -20,11 +20,11 @@ function read(text) { // the saved game, or null when this is not a whole backup
 const about = d => [count(Object.keys(d.cats?.met || {}).length, 'cat'), count(d.home?.coins || 0, 'coin'), `best score ${(d.main.best || 0).toLocaleString('en-US')}`].join(', ');
 const when = d => { const t = new Date(d.at + 'T12:00'); return isNaN(t) ? 'an earlier day' : t.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
 function put(d) { // everything on this device becomes what is in the backup
-  const all = [[KEY, d.main], ...PARTS.map(k => [KEY + '-' + k, d[k] ?? null])], was = all.map(([k]) => { try { return localStorage.getItem(k); } catch { return null; } });
+  const all = [[KEY, d.main], ...PARTS.filter(k => d[k] !== undefined || !['friends', 'net'].includes(k)).map(k => [KEY + '-' + k, d[k] ?? null])], was = all.map(([k]) => { try { return localStorage.getItem(k); } catch { return null; } });
   try { all.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))); } catch { // no room: put everything back exactly as it was
     try { all.forEach(([k]) => localStorage.removeItem(k)); all.forEach(([k], i) => was[i] !== null && localStorage.setItem(k, was[i])); } catch {} return false;
   }
-  Bay.reload(); return true;
+  Net.reload(); Bay.reload(); return true;
 }
 
 /* ---------- the panel ---------- */
