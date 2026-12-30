@@ -22,7 +22,7 @@ const ROOM = {
     {id: 'maple', name: 'Autumn leaves', cost: 90, f:print(LEAF,{1:'#c8784a',2:'#8a4c34'},()=>'#6e4638',17,13),sh:'#4c3028'},
     {id: 'snow', name: 'Snowflakes', cost: 100, f:(x,y)=>{if(y%15<13){const s=at(FLAKE,mod(x+(Math.floor(y/15)&1)*8,17)-3,y%15-4);if(s==='1')return '#b8c4b4'}return x%17===0?'#58443e':'#7a3c40'},sh:'#54282e'},
     {id: 'cap', name: 'Mushrooms', cost: 100, f:print(CAP,{1:'#b8604e',2:'#e0c8a0',3:'#c8b08c'},(x,y)=>y%26<13?'#46604e':'#43594a',19,13),sh:'#2f4236'},
-    { id: 'hearts', name: 'Sweethearts', cost: 80, f: (x, y) => HEARTS[mod(y, 24)][mod(x, 15)] === '1' ? '#8b4f6a' : '#8c4766', sh: '#5f3046' }] },
+    { id: 'hearts', name: 'Sweethearts', cost: 80, f: (x, y) => HEARTS[mod(y, 24)][mod(x, 15)] === '1' ? '#a16a82' : '#8c4766', sh: '#5f3046' }] },
   floor: { name: 'Floor', all: [ // dark: shadows on it
     { id: 'boards', name: 'Warm wood', f: boards('#4a2f28', '#8a604a', ['#744f3d', '#7b5441', '#6f4a39']), dark: '#4a2f28' },
     { id: 'honey', name: 'Honey oak', cost: 50, f: boards('#70502f', '#bb925f', ['#a27c50', '#aa8456', '#99744a']), dark: '#70502f' },
