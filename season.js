@@ -175,7 +175,7 @@ const Season = (() => {
   const near = (a, b) => a.x - a.w / 2 < b.x + b.w / 2 && a.x + a.w / 2 > b.x - b.w / 2 && a.y - a.h < b.y && a.y > b.y - b.h; // two things that would cover each other
   const bought = () => { try { return Pieces._.all().map(p => ({ x: p.x, y: p.y, w: Pieces.find(p.id).w, h: Pieces.find(p.id).h })); } catch { return []; } };
   function floor() { // the thing on the floor that comes with the season, where nothing else stands. For roam.js too, so that everybody walks around it
-    const V = CatRoom._.world; if (!st.on || V.here !== 'cozy' || !V.spots.floor2) return []; const a = ART['f_' + cur().id], w = V.w, y = Math.min(V.Y.t3 - 22, V.Y.back - 3), L = [...bought(), ...(typeof Toys === 'undefined' ? [] : Toys.laid().map(g => ({ x: g.x, y: g.y, w: 44, h: 26 })))];
+    const V = CatRoom._.world; if (!st.on || V.here !== 'cozy' || !V.spots.floor2) return []; const a = ART['f_' + cur().id], w = V.w, y = Math.min(V.Y.t3 - 22, V.Y.back - 3), L = [...bought(), ...CatRoom._.CATS.filter(c => c.own && CatRoom.knows(c)).map(c => ({ ...V.spots[c.at], w: 30, h: 36 })), ...(typeof Toys === 'undefined' ? [] : Toys.laid().map(g => ({ x: g.x, y: g.y, w: 44, h: 26 })))];
     for (const [x, b] of [[w * .645, y], [w * .66, V.Y.back + 9], [w * .55, y - 6], [w * .3, y - 12]]) { const p = { id: 'season', x: Math.round(x), y: Math.round(b), w: a.w, h: a.h, hw: (a.w >> 1) - 1 }; if (!L.some(o => near(p, o))) return [p]; } return [];
   }
   function props(t) { // [depth, how to draw it]. Always behind the pets of the same place

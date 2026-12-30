@@ -25,6 +25,9 @@ const CatRoom = (() => {
     { id: 'luna', name: 'Luna', line: 'Knows where the moon goes in the morning.', rare: 1, at: 'shelf2', pose: 'sit', mark: 'moon', wear: 'moon', c: pal('#2f2d45', '#232136', '#3d3a5a', '#2f2d45', '#45425f', '#8b86b4', '#17152a', { U: '#2f2d45', V: '#2f2d45', E: '#ffd35c', I: '#e8a42c', G: '#2a2036', K: '#7a5a80', N: '#c08aa0', C: '#ffe09a', P: '#8a6486' }) },
     { id: 'comet', name: 'Comet', line: 'Freckled with stars. Left alone, will zoom.', rare: 1, at: 'tree1', pose: 'sit', mark: 'stars', c: pal('#4e56a8', '#3c428a', '#7f6ad0', '#c8a4f0', '#a9b4ec', '#1d2150', '#2f3474', { U: '#6a5cc4', V: '#6a5cc4', I: '#7fe0e8', K: '#d890d8', P: '#f0a8d8', W: '#7f8ae0' }) },
     { id: 'duke', name: 'Duke', line: 'Rules the rug. Kind to everyone on it.', rare: 1, at: 'rug3', pose: 'sit', fluffy: 1, ears: 'tuft', mark: 'tabby', wear: 'crown', c: pal('#a08a74', '#80695a', '#5c4a42', '#5c4a42', '#eee0cc', '#33261f', '#5e4b40', { I: '#d8a020', W: '#eee0cc' }) },
+    // Two gifts from the maker of the game, who drew them. own: what they are. They come together, in between the others, and are not on the path (see walk)
+    { id: 'waffles', name: 'Waffles', line: 'Curls everywhere. Hugs for everyone.', own: 'dog', kin: 'dog', at: 'floor3', pose: 'sit', ears: 'fold', dog: { ears: 'curly', tail: 'long' }, mark: 'curls', c: pal('#ecdcc2', '#d3bd9c', '#d3bd9c', '#f4e8d4', '#f4e8d4', '#6e5c50', '#b8a184', { U: '#dfcaa9', V: '#dfcaa9', I: '#4a3430', K: '#eeb9a0' }) },
+    { id: 'oatmeal', name: 'Oatmeal', line: 'Warm and soft, best in the morning.', own: 'cat', at: 'floor4', pose: 'sit', mark: 'blaze', c: pal('#cdbbb0', '#b3a096', '#b3a096', '#faf6f2', '#faf6f2', '#66564f', '#9a877d', { U: '#cdbbb0', V: '#cdbbb0', I: '#5a4038', P: '#ee8f88', N: '#dc8a86', W: '#fdfaf8', K: '#efb0a6' }) },
   ];
 
   // The rooms: the cozy one everybody starts with, and those from rooms.js that are bought with coins
@@ -37,14 +40,15 @@ const CatRoom = (() => {
   const GW = 52, GH = 52, F = 41, near = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // F: the row its feet stand on
   const FACE = ['.UUUUHHdHHdHHVVVV.', '.HHHHHHdHHdHHHHHH.', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHMMNNMMHHHHHH', 'HKKHHMMMNNMMMHHKKH', '.HKHHMOMMMMOMHHKH.', '..HHHMMOOOOMMHHH..', '....HHHHHHHHHH....'];
   const MOVES = ['walk', 'climb', 'jump', 'crouch', 'bat', 'lie', 'scratch', 'scratchlow', 'dangle'], STRIDE = 3; // STRIDE: art pixels the body travels in one step of a walk or climb, so that the paws stay put
+  const CURL = ['.ss.....', 's..s....', '...s....', '.....ss.', '....s..s', '.......s'];
   const EARS = {
     up: ['..UU..........VV..', '..UPU........VPV..', '.UUPPU......VPPVV.', '.UUPPUHHHHHHVPPVV.'], fold: ['.....HHHHHHHH.....', '.UUUUHHHHHHHHVVVV.', 'UUUUUUHHHHHHVVVVVV'],
     big: ['UU..............VV', 'UPU............VPV', 'UPPU..........VPPV', '.UPPU........VPPV.', '.UPPPUHHHHHHVPPPV.'], tuft: ['..D............D..', '..DU..........VD..', '..UPU........VPV..', '.UUPPU......VPPVV.', '.UUPPUHHHHHHVPPVV.']
   };
   // Dogs: a longer snout with a wide dark nose, and ears that hang (drawn over the sides of the head, see FLAP), stand up, or are all curls
   const SNOUT = ['.HHHHHHHHHHHHHHHH.', '.HHHHHHHHHHHHHHHH.', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHHHHHHHHHHHHH', 'HHHHHHMXXXXMHHHHHH', 'HHHHHMMXXXXMMHHHHH', 'HKKHMMMMXXMMMMHKKH', '.HKHMOMMOOMMOMHKH.', '..HHMMOOYYOOMMHH..', '....HMMMYYMMMH....'];
-  const DOGEARS = { flop: ['.....HHHHHHHH.....', '...HHHHHHHHHHHH...'], point: ['..UU..........VV..', '.UUUU........VVVV.', '.UPPUU......VVPPV.', '.UPPPUHHHHHHVPPPV.'], big: ['UU..............VV', 'UUU............VVV', 'UPPU..........VPPV', 'UPPPU........VPPPV', '.UPPPUHHHHHHVPPPV.'], puff: ['......HHHHHH......', '....HHHHHHHHHH....', '...HHSHHHHSHHHH...', '...HHHHHHHHHHHH...'] };
-  const FLAP = { flop: ['..UUU.', '.UUUUL', 'UUUUUL', 'UUUUL.', 'UUUUL.', 'UUUUL.', 'UUUUL.', 'UUUUL.', '.UUL..'], puff: ['..HHH.', '.HHHHL', 'HHSHHL', 'HHHHHL', 'HSHHHL', 'HHHHL.', 'HHHSL.', '.HHL..'], kit: ['.UUU.', 'UUUUL', 'UUUL.', 'UUUL.', 'UUUL.', '.UU..'] };
+  const DOGEARS = { flop: ['.....HHHHHHHH.....', '...HHHHHHHHHHHH...'], point: ['..UU..........VV..', '.UUUU........VVVV.', '.UPPUU......VVPPV.', '.UPPPUHHHHHHVPPPV.'], big: ['UU..............VV', 'UUU............VVV', 'UPPU..........VPPV', 'UPPPU........VPPPV', '.UPPPUHHHHHHVPPPV.'], curly: ['.....HH.HHH.......', '...HHHHHHHHHHH....', '..HHHHHHHHHHHHHH..'], puff: ['......HHHHHH......', '....HHHHHHHHHH....', '...HHSHHHHSHHHH...', '...HHHHHHHHHHHH...'] };
+  const FLAP = { flop: ['..UUU.', '.UUUUL', 'UUUUUL', 'UUUUL.', 'UUUUL.', 'UUUUL.', 'UUUUL.', 'UUUUL.', '.UUL..'], curly: ['...UU.', '..UUUL', '.UUUUL', '.UUSUL', 'UUUUUL', 'UUUUUL', 'USUUUL', 'UUUUUL', 'UUUUL.', '.UUUL.', '..UL..'], puff: ['..HHH.', '.HHHHL', 'HHSHHL', 'HHHHHL', 'HSHHHL', 'HHHHL.', 'HHHSL.', '.HHL..'], kit: ['.UUU.', 'UUUUL', 'UUUL.', 'UUUL.', 'UUUL.', '.UU..'] };
   // The other pets. ears: rows above the face, face: 11 rows, kit: a small head of 10 rows, top: rows that stick out above the small head, flap: hanging ears. Their round bodies are in critter()
   const FROW = 'HHHHHHHHHHHHHHHHHH', KFUL = 'HHHHHHHHHHHHHH', DOME = ['.....HHHHHHHH.....', '...HHHHHHHHHHHH...'], KDOME = ['...HHHHHHHH...', '.HHHHHHHHHHHH.', KFUL, KFUL, KFUL, KFUL], CAP = ['.HHHHHHHHHHHHHHHH.', '.HHHHHHHHHHHHHHHH.', FROW, FROW, FROW, FROW];
   const KIN = {
@@ -73,8 +77,8 @@ const CatRoom = (() => {
     const egg = (cx, cy, rx, ry, s = 'B', p = 2.2) => { const o = []; for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (y <= F && Math.abs((x + .5 - cx) / rx) ** p + Math.abs((y + .5 - cy) / ry) ** p <= 1) o.push([x, y, s]); return o; };
     const box = (x, y, w, h, s, r = 0) => { const o = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!(r && (i === 0 || i === w - 1) && (j === 0 && r & 1 || j === h - 1 && r & 2))) o.push([x + i, y + j, s]); return o; };
     const rope = (pts, t, tip = 4) => { const o = [], path = []; pts.forEach((p, i) => { const q = pts[i + 1]; if (!q) return path.push(p); const m = Math.max(1, Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])); for (let j = 0; j < m; j++) path.push([p[0] + (q[0] - p[0]) * j / m, p[1] + (q[1] - p[1]) * j / m]); });
-      const tail = tip === 4 && pose !== 'mug' ? cat.dog ? cat.dog.tail : cat.kin === 'bunny' ? 'puff' : '' : ''; if (tail) path.length = Math.max(cat.kin ? 1 : 3, Math.ceil(path.length * ({ stub: .4, whip: .72, plume: .7, curl: .42, puff: cat.kin === 'bunny' ? ['sit', 'tall', 'ledge', 'paw', 'curl', 'chonk', 'bat'].includes(pose) ? .28 : .1 : .5 }[tail]))); // a dog's tail is shorter
-      path.forEach((p, i) => { const s = i >= path.length - tip ? 'T' : ['tabby', 'tortie', 'patch'].includes(mark) && i % 6 > 3 ? 'D' : 'B', big = cat.fluffy && i > 2 && i < path.length - 2 ? 1 : 0; for (let a = -big; a < t + big; a++) for (let b = -big; b < t + big; b++) o.push([Math.round(p[0]) + a, Math.round(p[1]) + b, s]); });
+      const tail = tip === 4 && pose !== 'mug' ? cat.dog ? cat.dog.tail : cat.kin === 'bunny' ? 'puff' : '' : ''; if (tail) path.length = Math.max(cat.kin ? 1 : 3, Math.ceil(path.length * ({ stub: .4, long: 1, whip: .72, plume: .7, curl: .42, puff: cat.kin === 'bunny' ? ['sit', 'tall', 'ledge', 'paw', 'curl', 'chonk', 'bat'].includes(pose) ? .28 : .1 : .5 }[tail]))); // a dog's tail is shorter
+      path.forEach((p, i) => { const s = i >= path.length - tip && !['curls', 'blaze'].includes(mark) ? 'T' : ['tabby', 'tortie', 'patch'].includes(mark) && i % 6 > 3 ? 'D' : 'B', big = cat.fluffy && i > 2 && i < path.length - 2 ? 1 : 0; for (let a = -big; a < t + big; a++) for (let b = -big; b < t + big; b++) o.push([Math.round(p[0]) + a, Math.round(p[1]) + b, s]); });
       if (['curl', 'puff', 'plume'].includes(tail)) { const [x, y] = path[path.length - 1].map(Math.round), rr = tail === 'curl' ? 4 : tail === 'puff' ? 3.4 : 2.6, cy = y - (tail === 'curl' ? 2 : 0); for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) if (Math.hypot(a, b) <= rr) o.push([Math.min(GW - 1, x + 1 + a), cy + b, tail === 'plume' ? 'T' : tail === 'curl' && Math.hypot(a, b) < 2 ? 'T' : 'B']); } return o; };
     const rows = (r, x, y) => r.flatMap((v, j) => [...v].map((s, i) => [x + i, y + j, s]).filter(p => p[2] !== '.'));
     const paw = (x, y, w = 5) => part(box(x, y, w, 3, 'T', 1), 1, 0);
@@ -87,6 +91,7 @@ const CatRoom = (() => {
         if (mark === 'patch') { const v = Math.sin(x * .26 + 2.2) + Math.cos(y * .3 + x * .06); if (v > .75) G[y][x] = 'D'; }
         if (mark === 'spots') { const X = Math.floor((x + (y >> 2) % 2 * 3) / 6), Y = y >> 2, v = Math.sin(X * 91.7 + Y * 47.3) * 999, k = v - Math.floor(v); if (k > .52 && Math.hypot(x + (Y % 2) * 3 - X * 6 - 2.5, y - Y * 4 - 1.5) < 1.2 + k) G[y][x] = 'D'; }
         if (mark === 'saddle' && run(x, y, 0, -1, 5) < 6 - (x % 3 === 0 ? 1 : 0)) G[y][x] = 'D';
+        if (mark === 'curls') { const c = CURL[y % 6][(x + (y / 6 & 1) * 4) % 8]; if (c !== '.') G[y][x] = c === 's' ? 'S' : 'D'; }
         if (mark === 'stars') { if ((x * 7 + y * 13) % 31 === 0) G[y][x] = 'Q'; else if ((x * 5 + y * 11) % 47 === 3) G[y][x] = 'R'; }
       } };
     const tummy = px => { for (const [x, y] of px) if (inside(x, y) && 'BSD'.includes(G[y][x] || '.')) G[y][x] = 'W'; };
@@ -95,6 +100,8 @@ const CatRoom = (() => {
       R.forEach((r, j) => [...r].forEach((s, i) => { if (s === '.') return; const v = j - (kit ? -1 : ears.length), c = w / 2 - turn, side = i < c; if (turn && v > (kit ? 3 : 0)) s = (r[i + turn] || '.').replace('.', 'H');
         if (s === 'd') s = ['tabby', 'tortie'].includes(mark) ? 'd' : 'H';
         if (s === 'H') {
+          if (mark === 'curls' && v < 4 && !kit) { const c = CURL[(j + 1) % 6][(i + (j + 1) / 6 * 4 & 4) + i % 4 & 7]; if (c === 's') s = 'S'; }
+          if (mark === 'blaze' && Math.abs(i + .5 - c) < (v < 2 ? 1 : v < 4 ? 2 : v < 6 ? 3 : 5)) s = 'M';
           if (mark === 'tux' && v > 1 && Math.abs(i + .5 - c) < 1 + v * .32) s = 'M'; if (mark === 'socks' && v > 4 && Math.abs(i + .5 - c) < v * .75) s = 'M';
           if (mark === 'points' && ((i + .5 - c) / 6.3) ** 2 + ((v - 6) / 5.2) ** 2 < 1) s = 'M';
           if (mark === 'calico' && v < 6 - Math.abs(side ? i - 2 : i - 15) * .7 && Math.abs(i + .5 - c) > 2) s = side ? 'U' : 'V';
@@ -225,7 +232,7 @@ const CatRoom = (() => {
     else if (['sit', 'tall', 'ledge'].includes(pose)) { // ledge: on the edge of the board, with the tail hanging over it
       const T = pose === 'tall'; part(side(rope(pose === 'ledge' ? [[30, F - 2], [37, F - 2], [39, F], [39 + (flick > 1 ? 1 : 0), F + 2], [38 + flick * 2, F + 3]] : [[[30, F - 2], [36, F - 2], [38, F - 5], [38, F - 10 - flick], [36 + flick, F - 14]], [[30, F - 2], [37, F - 2], [40, F - 5], [41, F - 9], [40 + flick, F - 13]]][T ? 1 : 0], 3)));
       part([...egg(26, F - 7 - heavy, T ? 8 : cat.fluffy ? 11 : 9.5 + heavy * 4, 8.2 + b + heavy), ...egg(26, F - 13, T ? 5.6 : cat.fluffy ? 9 : 7.4 + heavy * 2.5, T ? 10 : 7 + b)]); coat();
-      if (mark !== 'moon') tummy(egg(26, F - 9, cat.fluffy ? 5.5 : 4, 7)); part(box(21, F - 7, 4, 8, mark === 'points' ? 'B' : 'B'), 1, 0); part(box(27, F - 7, 4, 8, 'B'), 1, 0); paw(20, F - 2); paw(27, F - 2);
+      if (mark !== 'moon') tummy(egg(26, F - 9, mark === 'blaze' ? 5.2 : cat.fluffy ? 5.5 : 4, mark === 'blaze' ? 9 : 7)); const wide = mark === 'blaze' ? 1 : 0; part(box(21 - wide, F - 7, 4, 8, 'B'), 1, 0); part(box(27 + wide, F - 7, 4, 8, 'B'), 1, 0); if (wide) part(box(24, F - 8, 4, 9, 'W'), 0, 0); paw(20 - wide, F - 2, 5); paw(27 + wide, F - 2, 5);
       at = [17, F - (T ? 19 : 13) + (up ? 0 : 1)];
     } else if (pose === 'paw') { // sitting with one paw up
       part(side(rope([[30, F - 2], [36, F - 2], [38, F - 5], [38 + flick, F - 10]], 3))); part([...egg(27, F - 7, 9.5, 8.2), ...egg(26, F - 13, 7.4, 7 + b)]); coat(); tummy(egg(26, F - 8, 4.5, 7)); paw(27, F - 2); part(box(21, F - 7, 4, 6, 'B')); paw(20, F - 2);
@@ -321,7 +328,7 @@ const CatRoom = (() => {
     const row = (n, a, b, y, name, z) => Array.from({ length: n }, (_, i) => spots[name + (i + 1)] = { x: Math.round(a + (b - a) * (n > 1 ? i / (n - 1) : .5)), y, z });
     spots = {}; row(4, 24, w - 22, Y.shelf, 'shelf', 0); row(4, 28, w - 26, Y.sill, 'sill', 1); row(3, left + 2, wide - 20, Y.seat, 'sofa', 2);
     const tx = at(.83); spots.tree1 = { x: tx - 3, y: Y.t1, z: 3 }; spots.tree2 = { x: tx + 4, y: Y.t2, z: 3 }; spots.tree3 = { x: tx - 1, y: Y.t3, z: 3 };
-    spots.floor1 = { x: 26, y: Y.back, z: 4 }; spots.floor2 = { x: at(.44), y: Y.back + 1, z: 4 };
+    spots.floor1 = { x: 26, y: Y.back, z: 4 }; spots.floor2 = { x: at(.44), y: Y.back + 1, z: 4 }; { const m = Math.round((Y.back + Y.rug) / 2); spots.floor3 = { x: at(.2), y: m, z: 4.5 }; spots.floor4 = { x: at(.645), y: m - 6, z: 4.5 }; }
     spots.rug1 = { x: 24, y: Y.rug + 3, z: 5 }; spots.cushion = { x: at(.375), y: Y.rug - 1, z: 5 }; spots.rug3 = { x: at(.6), y: Y.rug + 3, z: 5 }; spots.rug4 = { x: w - 27, y: Y.rug + 5, z: 6 };
   }
   // Little things that fill a place until its cat moves in. Drawn with their bottom on the spot.
@@ -440,7 +447,8 @@ const CatRoom = (() => {
   const usual = () => HOUSE.find(r => r.id === st.room && owned(r)) || HOUSE[0]; // the room that was open last
   let st, el, view, cvs, q, say, album, timer = 0, tab = 'room', cur = null, fresh = [], hop = {}, taps = { id: 0, n: 0, t: 0 }, talk = {}, chat = 0, help, shop;
   const count = (r = HOUSE[0]) => folk(r).length, coming = (r = HOUSE[0]) => r.cats.filter(c => !owned(r) || !met(c)), lines = n => n + (n === 1 ? ' step' : ' steps');
-  function next(r = HOUSE[0]) { const n = count(r), c = coming(r)[0]; if (!c) return null; const from = r.stops[n - 1] || 0, goal = r.stops[n]; return { c, r, n: n + 1, left: Math.max(1, goal - gone(r)), part: Math.max(0, Math.min(1, (gone(r) - from) / (goal - from))) }; }
+  const paced = (r = HOUSE[0]) => folk(r).filter(c => !c.own).length; // how far along the path a room is. The two gifts do not count
+  function next(r = HOUSE[0]) { const n = paced(r), c = coming(r).find(c => !c.own); if (!c) return null; const from = r.stops[n - 1] || 0, goal = r.stops[n]; return { c, r, n: n + 1, left: Math.max(1, goal - gone(r)), part: Math.max(0, Math.min(1, (gone(r) - from) / (goal - from))) }; }
   const forAll = () => HOUSE.filter(r => !r.plus || owned(r)); // without the Supporter room, unless it is yours: nobody has to buy it to have every cat
   const soon = () => HOUSE.filter(owned).map(next).filter(Boolean).sort((a, b) => a.left - b.left)[0] || null; // whoever arrives first, in any room
   const seat = c => Arrange.seat(c, room().cats, st, spots); // where a cat is now: the place you picked for it (st.at), or its own
@@ -572,9 +580,9 @@ const CatRoom = (() => {
     album.append(Photo.row()); // the photos you kept
     for (const r of HOUSE) { const n = count(r), mine = owned(r), go = mine ? next(r) : null, top = add(album, 'div', 'cat-group'), grid = add(album, 'div', 'cat-grid'), name = add(top, 'h3', '', r.name); grid.setAttribute('role', 'list'); grid.setAttribute('aria-label', r.name);
       if (mine) add(name, 'span', '', `${n} of ${r.cats.length}`); else { add(name, 'span', r.plus ? '' : 'dc-coin', r.plus ? 'Supporter set' : r.cost); const b = add(top, 'button', '', 'Take a look'); b.setAttribute('aria-label', 'Take a look at the ' + r.name.toLowerCase()); b.onclick = () => { visit(r.id); show('room'); }; }
-      [...folk(r), ...coming(r)].forEach((c, i) => { const ok = i < n, up = !!go && i === n, d = add(grid, 'div', 'cat-card' + (ok ? '' : up ? ' up' : ' off')), p = portrait(c, 3, ok, 44); d.setAttribute('role', 'listitem'); p.setAttribute('aria-hidden', 'true'); add(d, 'i', 'cat-stop', i + 1); d.append(p); if (i === n && r.id === usual().id) first = d;
+      [...folk(r), ...coming(r)].forEach((c, i) => { const ok = i < n, up = !!go && c === go.c, gift = !!c.own, d = add(grid, 'div', 'cat-card' + (ok ? '' : up ? ' up' : ' off')), p = portrait(c, 3, ok, 44); d.setAttribute('role', 'listitem'); p.setAttribute('aria-hidden', 'true'); add(d, 'i', 'cat-stop', i + 1); d.append(p); if (up && r.id === usual().id) first = d;
         if (up) add(d, 'i', 'cat-new', 'Next'); else if (fresh.includes(c.id)) add(d, 'i', 'cat-new', 'New'); else if (c.rare) add(d, 'i', 'cat-rare', 'Rare');
-        { const b = add(d, 'b', '', ok || up ? c.name : '???'); if (ok) nameTag(b, c); if (ok || up) add(d, 'small', 'cat-kind', Kin.what(c)).dataset.raw = 1; } if (ok && loves(c)) { const l = add(d, 'span', 'cat-love', '♥'.repeat(loves(c)) + '♡'.repeat(FULL - loves(c))); l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${loves(c)} of ${FULL} hearts`); } add(d, 'span', '', ok ? c.line : up ? lines(go.left) + ' to go' : mine ? 'At ' + lines(r.stops[i]) + (r.key ? ' here' : '') : 'Waiting ' + r.where); if (ok) d.append(Tales.button(c.id));
+        { const b = add(d, 'b', '', ok || up ? c.name : '???'); if (ok) nameTag(b, c); if (ok || up) add(d, 'small', 'cat-kind', Kin.what(c)).dataset.raw = 1; } if (ok && loves(c)) { const l = add(d, 'span', 'cat-love', '♥'.repeat(loves(c)) + '♡'.repeat(FULL - loves(c))); l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${loves(c)} of ${FULL} hearts`); } add(d, 'span', '', ok ? c.line : up ? lines(go.left) + ' to go' : gift ? 'A surprise, soon' : mine ? 'At ' + lines(r.stops[i - folk(r).filter(c => c.own).length]) + (r.key ? ' here' : '') : 'Waiting ' + r.where); if (ok) d.append(Tales.button(c.id));
         if (up) add(add(d, 'div', 'cat-bar'), 'div').style.width = go.part * 100 + '%'; }); }
     album.scrollTop = 0; if (first) album.scrollTop = Math.max(0, first.offsetTop - album.offsetTop - album.clientHeight / 2 + first.offsetHeight / 2); if (Tales.news()) album.scrollTop = 0; // opens at the next cat of the room you were in
   }
@@ -703,8 +711,9 @@ const CatRoom = (() => {
     e.hidden = !go; if (go) e.firstChild.style.width = go.part * 100 + '%'; b.setAttribute('aria-label', go ? `Home. ${lines(go.left)} until ${go.c.name} knocks` : 'Home');
   }
   function walk(n) { // n lines further along the path; every checkpoint passed brings one cat
-    st.path += n; let go; for (const r of HOUSE) { if (!owned(r)) continue; if (r.key) st.rooms[r.id] = gone(r) + n;
+    const gifts = paced() > 2 && !st.wait?.length; st.path += n; let go; for (const r of HOUSE) { if (!owned(r)) continue; if (r.key) st.rooms[r.id] = gone(r) + n;
       while ((go = next(r)) && gone(r) >= r.stops[go.n - 1]) { Kin.met(go.c); st.met[go.c.id] = { d: new Date().toLocaleDateString('en-CA'), n: 1 }; st.dot = true; (st.wait ||= []).push(go.c.id); fell = 1; } }
+    if (gifts) for (const c of CATS) if (c.own && !met(c)) { Kin.met(c); st.met[c.id] = { d: new Date().toLocaleDateString('en-CA'), n: 1 }; st.dot = true; (st.wait ||= []).push(c.id); fell = 1; }
     keep(); meter(); mark(); if (st.wait?.length) { clearTimeout(waitT); waitT = setTimeout(greet, 900); }
   }
   let fell = 0; // somebody has just arrived at the door
@@ -734,13 +743,13 @@ const CatRoom = (() => {
   const ruler = document.createElement('canvas').getContext('2d'), nameTag = (b, c, room = 84) => { b.className = 'cat-own'; ruler.font = `400 20px ${Menus.title()},sans-serif`; b.style.fontSize = Math.max(13, Math.min(20, Math.floor(20 * room / ruler.measureText(c.name).width))) + 'px'; /* long names get smaller letters */ b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-label', `${c.name}. Change this name`); b.onclick = () => rename(c); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rename(c); } }; }; // turns a name into a button with a pencil
   function mix(save) { // everybody who has not moved in yet gets a name of this house's own. Whoever lives here already keeps the name you know
     const had = st.call && typeof st.call === 'object' && !Array.isArray(st.call) ? st.call : {}, call = {}; let more = false; for (const c of ALL) if (PetNames.at(had[c.id])) call[c.id] = had[c.id]; const used = new Set([...ALL.map(c => PetNames.at(call[c.id]) || Kin.name(c.id)), ...Object.values(st.names)]);
-    for (const c of ALL) if (!(c.id in call) && !met(c) && !roomOf(c).plus) { used.add(PetNames.at(call[c.id] = PetNames.free(used))); more = true; } st.call = call; if (more && save) keep();
+    for (const c of ALL) if (!(c.id in call) && !met(c) && !c.own && !roomOf(c).plus) { used.add(PetNames.at(call[c.id] = PetNames.free(used))); more = true; } st.call = call; if (more && save) keep();
   }
-  function renameAll() { const L = ALL.filter(c => met(c) && !roomOf(c).plus && !st.names[c.id]), used = new Set(ALL.map(c => c.name)); for (const c of L) { used.add(PetNames.at(st.call[c.id] = PetNames.free(used))); c.name = BORN(c.id); } keep(); return L.length; } // not the ones you named yourself
+  function renameAll() { const L = ALL.filter(c => met(c) && !c.own && !roomOf(c).plus && !st.names[c.id]), used = new Set(ALL.map(c => c.name)); for (const c of L) { used.add(PetNames.at(st.call[c.id] = PetNames.free(used))); c.name = BORN(c.id); } keep(); return L.length; } // not the ones you named yourself
   let isNew = false;
   function read() {
     const had = Bay.store('cats'); isNew = !had && !(S?.score > 0) && !best; st = { n: {}, met: {}, dot: false, ...had }; st.wait = Array.isArray(st.wait) ? st.wait : []; for (const k of ['n', 'met']) if (!st[k] || typeof st[k] !== 'object' || Array.isArray(st[k])) st[k] = {}; st.at = st.at && typeof st.at === 'object' && !Array.isArray(st.at) ? { ...st.at } : {}; st.roam = st.roam !== false; st.rooms = { ...st.rooms }; st.names = st.names && typeof st.names === 'object' && !Array.isArray(st.names) ? { ...st.names } : {}; mix(!!had); Kin.share(); Kin.dress(); for (const c of ALL) c.name = tidy(st.names[c.id]) || BORN(c.id); // rooms: lines cleared since each extra room was bought, room: the one that was open last
-    if (!(st.path >= 0)) { const n = count(); st.path = Math.max(STOPS[n - 1] || 0, Math.min(st.n.lines || 0, (STOPS[n] || 1e9) - 1)); } // saves from before the path keep their cats and start at that checkpoint
+    if (!(st.path >= 0)) { const n = paced(); st.path = Math.max(STOPS[n - 1] || 0, Math.min(st.n.lines || 0, (STOPS[n] || 1e9) - 1)); } // saves from before the path keep their cats and start at that checkpoint
   }
   function reload() { fresh = []; clearTimeout(waitT); read(); Decor.read(st.path); walk(0); here = usual().id; w = 0; cur = null; if (el && !el.hidden) { const t = tab; open(mode === 'home' ? mode : 'room'); if (t !== tab) show(t); } } // after a backup was loaded
   function init() {

@@ -5,7 +5,7 @@ const Visits = (() => {
   const S = () => Bay.store('visits') || {}, save = o => { Bay.store('visits', { ...S(), ...o }); }, pets = () => CatRoom.kit.all, room = id => CatRoom._.HOUSE.find(r => r.id === id);
   const day = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); }, on = () => Net.can && S().on === 1;
   const known = {}; function pet(g) { // the guest as the game draws it: with the name it was born with, and as a kind of pet this player likes
-    const c = pets().find(c => c.id === g.pet); if (!c) return null; const like = Kin.who(), kin = like.includes(g.kin) ? g.kin : like[0] || 'cat', id = [g.pet, kin, g.n].join();
+    const c = pets().find(c => c.id === g.pet); if (!c) return null; const like = Kin.who(), kin = like.includes(g.kin) || c.own && c.own === g.kin ? g.kin : like[0] || 'cat', id = [g.pet, kin, g.n].join();
     return known[id] ||= (() => { const t = Kin.twin(c, kin); if (t.wear === 'bubble') delete t.wear; if (kin === 'cat') { delete t.kin; delete t.dog; delete t.lop; } return Object.assign(t, { id: g.pet + '~', pose: 'sit', flip: 0, name: PetNames.show(g.n, t.name) }); })();
   }
   const called = g => { const used = new Set(pets().filter(CatRoom.knows).map(c => c.name)), n = Math.floor((+g.r || 0) * 2 ** 30) % 1024, name = PetNames.show(n, Kin.name(g.pet)); return used.has(name) ? PetNames.free(used, [...String(g.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % PetNames.L.length) + 1 : PetNames.at(n - 1) ? n : 0; }; // never the same name as somebody who lives here

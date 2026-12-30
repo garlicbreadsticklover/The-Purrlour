@@ -46,7 +46,7 @@ const Kin = (() => {
   const STAR = { bunny: { socks: ['Clementine', 'Ears up. Hears a carrot from two rooms away.'], ember: ['Cocoa', 'Ears down. Warm as a cup of cocoa.'] }, hamster: { sunny: ['Peanut', 'Two cheeks. Room for one more snack.'] }, guinea: { domino: ['Pickle', 'Sings when the fridge opens.'] }, duck: { mocha: ['Puddle', 'Has never met a puddle that was too small.'] }, hedge: { pebble: ['Prickle', 'Soft in the middle. Ask first.'] }, capy: { clover: ['Mango', 'Friends with everybody. Even the orange.'] }, turtle: { bubbles: ['Shelby', 'Always home, wherever that is.'] } };
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   function twin(c, k = 'dog') { // the same pet as another animal
-    const b = born[c.id] || c; if (k === 'cat') return { ...b }; if (k === 'dog') return { ...pup(c), kin: 'dog' }; const [w, N] = NAT[k], star = STAR[k][c.id], v = hash(c.id), t = star ? 1 : w, col = {}; for (const [s, x] of Object.entries(N)) col[s] = t < 1 && b.c[s] && !'EGIKNPYXC'.includes(s) ? mix(b.c[s], x, t) : x;
+    let b = born[c.id] || c; if (b.own && b.own !== 'cat') { if (k === b.own) return { ...b }; b = { ...b, kin: undefined, dog: undefined, ears: undefined }; } if (k === 'cat') return { ...b }; if (k === 'dog') return { ...pup(c), kin: 'dog' }; const [w, N] = NAT[k], star = STAR[k][c.id], v = hash(c.id), t = star ? 1 : w, col = {}; for (const [s, x] of Object.entries(N)) col[s] = t < 1 && b.c[s] && !'EGIKNPYXC'.includes(s) ? mix(b.c[s], x, t) : x;
     if (k === 'bunny') { col.U = col.V = col.B; if (!star) col.D = mix(b.c.D, col.S, .2); } if (k === 'duck' || k === 'capy' || k === 'turtle' || k === 'hamster') col.U = col.V = col.B; if (!star && k !== 'duck') col.I = b.c.I; for (const s of 'KP') col[s] = N[s]; if (k === 'guinea' && !star && v % 3 === 0) col.U = col.V; if (k === 'turtle') Object.assign(col, star ? {} : { b: mix(col.b || N.b, b.c.D, .3), a: mix(N.a, b.c.D, .3) });
     const lop = k === 'bunny' && (c.id === 'ember' || !star && v % 5 < 2); if (lop && c.id === 'ember' && star) Object.assign(col, { B: '#b89684', S: '#9a7866', D: '#9a7866', M: '#ecdccb', T: '#ecdccb', W: '#ecdccb', L: '#86665a' }); if (lop) col.U = col.V = col.S;
     return { ...b, kin: k, lop, c: col, ears: 'fold', fluffy: 0, mark: k === 'bunny' && !star ? { tabby: 'plain', calico: 'patch', tortie: 'patch' }[b.mark] || b.mark : k === 'guinea' ? 'calico' : 'plain', wear: k === 'capy' && (star || !b.wear && v % 3 === 0) ? 'orange' : star ? undefined : b.wear, ...(star && { line: star[1] }) };
@@ -54,19 +54,19 @@ const Kin = (() => {
   /* ---------- the choice ---------- */
   let R = null; // what the cat room lends: all, rooms, st, keep, redraw
   const tidy = w => { const L = Array.isArray(w) ? ALL.filter(k => w.includes(k)) : w === 'dogs' ? ['dog'] : w === 'all' ? ['cat', 'dog'] : []; return L.length ? L : ['cat']; }, who = () => tidy(R?.st().who), plus = c => R.rooms.some(r => r.plus && r.cats.includes(c));
-  const coming = (c, L = who()) => { if (plus(c)) return 'cat'; const n = R.rooms.findIndex(r => r.cats.includes(c)); return L[(R.rooms[n].cats.indexOf(c) + n) % L.length]; }; // everybody ticked gets a turn. Opal and the sea room are always cats
-  const kind = c => R.st().met[c.id] ? plus(c) ? 'cat' : KINDS[R.st().kind?.[c.id]] ? R.st().kind[c.id] : 'cat' : coming(c);
+  const coming = (c, L) => { if (plus(c)) return 'cat'; if (c.own && (!L || L.includes(c.own))) return c.own; L ||= who(); const n = R.rooms.findIndex(r => r.cats.includes(c)); return L[(R.rooms[n].cats.indexOf(c) + n) % L.length]; }; // everybody ticked gets a turn. Opal and the sea room are always cats
+  const kind = c => R.st().met[c.id] ? plus(c) ? 'cat' : KINDS[R.st().kind?.[c.id]] ? R.st().kind[c.id] : c.own || 'cat' : coming(c);
   function dress() { // turns everybody into what they are now. The objects stay the same ones, so every game sees it
-    for (const c of R.all) { const want = kind(c), b = born[c.id]; if (want !== (c.kin || 'cat')) { for (const k of ['dog', 'kin', 'lop', 'fluffy', 'ears', 'mark', 'line', 'wear']) delete c[k]; Object.assign(c, twin(c, want)); if (c.dog) c.ears = ['flop', 'puff'].includes(c.dog.ears) ? 'fold' : c.dog.ears === 'big' ? 'big' : undefined; } }
+    for (const c of R.all) { const want = kind(c), b = born[c.id]; if (want !== (c.kin || 'cat')) { for (const k of ['dog', 'kin', 'lop', 'fluffy', 'ears', 'mark', 'line', 'wear']) delete c[k]; Object.assign(c, twin(c, want)); if (c.dog) c.ears = ['flop', 'puff', 'curly'].includes(c.dog.ears) ? 'fold' : c.dog.ears === 'big' ? 'big' : undefined; } }
     word();
   }
   function mount(o) { R = o; for (const c of R.all) born[c.id] = { ...c }; }
   const name = id => { const c = R.all.find(c => c.id === id); return (c.dog && DOGS[id]?.name) || STAR[c.kin]?.[id]?.[0] || born[id].name; };
-  const put = (c, k) => { (R.st().kind ||= {}); if (k === 'cat') delete R.st().kind[c.id]; else R.st().kind[c.id] = k; }, met = c => put(c, c.kin || 'cat'); // somebody has just moved in, and stays what it is
+  const put = (c, k) => { (R.st().kind ||= {}); if (k === (c.own || 'cat')) delete R.st().kind[c.id]; else R.st().kind[c.id] = k; }, met = c => put(c, c.kin || 'cat'); // somebody has just moved in, and stays what it is
   const done = () => { dress(); R.keep(); R.redraw(); }, home = () => R.all.filter(c => R.st().met[c.id] && !plus(c));
   function set(L, how) { const st = R.st(); st.shared = 1; st.who = L = tidy(L); st.asked = 2; if (how) for (const c of home()) if (how !== 'out' || !L.includes(kind(c))) put(c, coming(c, L)); done(); } // how: 'out' only the kinds that were left out, anything else everybody
   function share() { // once: rooms that were filled with cats only, although other pets were ticked, get their share of them too. Rooms that are mixed already stay as they are
-    const st = R.st(), L = who(); if (st.shared || L.length < 2 && L[0] === 'cat' || !home().some(c => kind(c) !== 'cat')) return; st.shared = 1; for (const r of R.rooms) { if (r.plus) continue; const H = r.cats.filter(c => st.met[c.id]); if (H.length > 1 && H.every(c => kind(c) === 'cat')) for (const c of H) put(c, coming(c, L)); }
+    const st = R.st(), L = who(); if (st.shared || L.length < 2 && L[0] === 'cat' || !home().some(c => !c.own && kind(c) !== 'cat')) return; st.shared = 1; for (const r of R.rooms) { if (r.plus) continue; const H = r.cats.filter(c => st.met[c.id] && !c.own); if (H.length > 1 && H.every(c => kind(c) === 'cat')) for (const c of H) put(c, coming(c, L)); }
   }
   function turn(c, k) { put(c, k); done(); } // only this one
 
@@ -80,7 +80,7 @@ const Kin = (() => {
   function fix(n) { const t = n.nodeValue; if (!t || !/[Cc]at|itten|Meow|urrs/.test(t) && !had.has(n)) return; const e = n.parentElement; if (!e || e.closest('script,style,textarea,.cat-own,.ad,[data-raw]')) return; let o = had.get(n); if (!o || o.is !== t) o = { was: t, is: t }; const v = say(o.was); o.is = v; had.set(n, o); if (v !== t) n.nodeValue = v; }
   const walk = e => { if (e.nodeType === 3) return fix(e); if (e.nodeType !== 1) return; const w = document.createTreeWalker(e, 4), L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(fix); };
   let eyes = null; function word() {
-    const S = new Set([...home().map(kind), ...who()]), was = now + none; none = !S.has('cat'); now = S.size > 1 ? 'pet' : [...S][0];
+    const S = new Set([...home().filter(c => kind(c) !== c.own).map(kind), ...who()]), was = now + none; none = !S.has('cat'); now = S.size > 1 ? 'pet' : [...S][0];
     if (now !== 'cat' && !eyes) { eyes = new MutationObserver(M => { for (const m of M) m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(walk); }); eyes.observe(document.body, { childList: true, characterData: true, subtree: true }); } if (was !== now + none && document.body) walk(document.body);
   }
 
