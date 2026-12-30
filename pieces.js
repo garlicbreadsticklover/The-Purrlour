@@ -50,8 +50,8 @@ const T={
   { const cx=x-7,cy=t3-8;ov(cx,cy,6,9,B[3]);ov(cx,cy,5,8,(i,j)=>i<-2?B[2]:H);}
   // the foot
   ov(x,t3+3,26,4,B[3]);ov(x,t3+2,25,3,(i,j,e)=>j<0?B[0]:B[1]);R(l+1,t3,n-2,1,B[2]);
-  // a shaggy rug that comes out of the bottom hole and lies over the foot
-  pix(['......hhhh..........','.....hffffh.........','.....fffgff.........','....hfgfffff........','....ffffffgf........','....fgffffff........','...hffffgffff.......','..hffgfffffffhhhh...','.hfffffffgfffffffhh.','hffgfffffffffgffffff','ffffffgfffffffffgffg','gfffffffffgfffffffg.','.gfgffgfffffgffgfg..','..g.gg.gfgfg.gg.g...'],{h:'#fffaf0',f:'#f3ead8',g:'#d6c7ac'},x-14,t3-8);
+  // a flat, fluffy rug in front of the bottom hole
+  pix(['.....oooooooooooooo.....','..ooohhhhhhhhhhhhhhooo..','.ohhhhffffffffffffffffo.','ohhffffffffffffffffffffo','offfffffffffffffffffffgo','oggffffffffffffffffffggo','.oggggffffffffffffggggo.','..o.oogggggggggggggoo.o.','.....o.oo.oo.oo.oo.o....'],{h:'#fffaf0',f:'#f3ead8',g:'#d9cbb0',o:'#a8977c'},x-14,t3-2);
   // the leaves on its sides
   leaf(x+19,t2-12>top+20?t2-14:top+17,8,1,5);leaf(x-19,t2+12,9,-1,5);
   leaf(x+4,t2,18,1);
