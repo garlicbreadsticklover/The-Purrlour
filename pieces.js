@@ -13,7 +13,7 @@ const Pieces = (() => {
     { id: 'scratch', name: 'Scratching post', cost: 50, w: 34, h: 46, hw: 9 }, { id: 'monst', name: 'Potted plant', cost: 50, w: 42, h: 50, hw: 11 },
     { id: 'hang', name: 'Hanging plant', cost: 40, w: 34, h: 45, wall: 1 }, { id: 'dinner', name: 'Dinner bowls', cost: 40, w: 50, h: 20, hw: 23 }
   ];
-  const TREES = [['box', 'Cardboard castle', 120], ['shroom', 'Toadstools', 180], ['cactus', 'Desert cactus', 180], ['books', 'Tall tales', 200], ['cloud', 'Dream clouds', 250], ['sakura', 'Cherry tree', 250], ['castle', 'Cat castle', 300], ['ship', 'Pirate ship', 350]].map(([id, name, cost]) => ({ id, name, cost, shape: 1, c: ['#cfae7c', '#a88454', '#8f6c44', '#eadbb8', '#d8c49c', '#b09a74', '#7a644c', '#c2ad84'] }));
+  const TREES = [['trunk', 'Hollow tree', 250], ['box', 'Cardboard castle', 120], ['shroom', 'Toadstools', 180], ['cactus', 'Desert cactus', 180], ['books', 'Tall tales', 200], ['cloud', 'Dream clouds', 250], ['sakura', 'Cherry tree', 250], ['castle', 'Cat castle', 300], ['ship', 'Pirate ship', 350]].map(([id, name, cost]) => ({ id, name, cost, shape: 1, c: ['#cfae7c', '#a88454', '#8f6c44', '#eadbb8', '#d8c49c', '#b09a74', '#7a644c', '#c2ad84'] }));
   const NAP = { tent: 1, berry: 5, pouf: 23 }; // cats sleep in these. How high above the floor
   const find = id => LIST.find(p => p.id === id);
 
@@ -29,6 +29,32 @@ const kit=(q)=>{const R=(x,y,a,b,k)=>{if(a<=0||b<=0)return;q.fillStyle=k;q.fillR
  const board=(cx,y,n,[hi,m,lo,dk],h=5)=>{const x=cx-(n>>1);R(x+1,y-1,n-2,1,hi);R(x,y,n,h-1,m);R(x,y+h-2,n,1,lo);R(x+1,y+h-1,n-2,1,dk)};
  return{R,ov,ball,pix,post,rope,board,q}};
 const T={
+ // the owner's own drawing: a hollow trunk with two holes, leaves to sit on, two pale branches, and somebody fluffy in the bottom hole
+ trunk:{name:'Hollow tree',cost:250,f(K,x,t1,t2,t3){const{R,ov,pix}=K,B=['#83614c','#684a39','#553a2d','#3b271d'],H='#40291f',G=['#a2cfa9','#7dae8a','#649474','#456f57'],W=['#f3e8cf','#e2d3b2','#bd9a6c','#94683f'];
+  const top=t1+17,l=x-14,n=28;
+  // a fat leaf: rounded, with a light top and a dark line below. b: the bit of wood that holds it, to the left or the right
+  const leaf=(cx,y,a,b=0,h=6)=>{if(b){for(let j=0;j<6;j++)R(b<0?cx-1:cx-5+j,y+h-1+j,6-j,1,j>4?G[3]:G[2])}for(let j=-1;j<h;j++){const e=j<0||j===h-1?3:j===0||j===h-2?1:0;R(cx-a+e,y+j,(a-e)*2,1,j<1?G[0]:j===h-1?G[3]:j===h-2?G[2]:G[1])}R(cx-a,y+1,1,h-3,G[2]);R(cx+a-1,y+1,1,h-3,G[3])};
+  const limb=(x0,y0,x1,y1,w)=>{const d=Math.abs(y1-y0);for(let i=0;i<=d;i++){const X=Math.round(x0+(x1-x0)*i/d),Y=y0+Math.sign(y1-y0)*i;R(X,Y,w,1,i<9&&i%3===2?W[2]:W[1]);R(X,Y,1,1,i<9&&i%3===2?W[2]:W[0]);R(X+w-1,Y,1,1,W[2]);R(X-1,Y,1,1,W[3]);R(X+w,Y,1,1,W[3])}};
+  // the crown behind the highest place
+  const puff=(c,k)=>{for(const[p,q,a,b]of[[-19,-20,9,7],[-6,-25,12,10],[9,-24,10,9],[11,-16,10,6],[-8,-14,12,5]])ov(x+p,t1+q,a+k,b+k,c)};puff(G[3],1);puff(G[1],0);
+  for(const[p,q,a,b]of[[-20,-23,6,3],[-7,-31,9,4],[9,-29,7,3]])ov(x+p,t1+q,a,b,(i,j,e)=>j<0||e<.6?G[0]:null);R(x+2,t1-31,1,7,G[3]);R(x+1,t1-25,1,3,G[3]);
+  pix(['.....oooooo...........oo..','....owwwwwwoo.....oooomo..','.....owmmmmmmooooommmmo...','..ooommmmmmmmmmmmmmmo.....','ommmmmmmmmmmmmmmmmmmmo....','.ooooommmmmmmmmmmmmmmmoo..','......ommmmmmmmmmooooooo..','.......oommmmmoo..........','.........ooooo............'],{o:W[3],m:W[1],w:W[0]},x-21,t1-21);
+  limb(x-1,top,x-13,t1-15,5);limb(x+1,top,x+7,t1+5,5);R(x-1,top-3,7,3,W[1]);R(x-1,top-2,7,1,W[2]);
+  leaf(Math.min(x-3,x),t1,17,0,7);R(x-12,t1+7,20,1,G[3]);
+  // the trunk, a little crooked on the left
+  for(let y=top;y<t3+2;y++){const k=[0,1,1,2,2,1,0,0,1,1,0,0][Math.floor((y-top)/4)%12],a=l+k,m=n-k;R(a,y,m,1,B[1]);R(a+1,y,3,1,B[0]);R(a+m-6,y,5,1,B[2]);R(a,y,1,1,B[3]);R(a+m-1,y,1,1,B[3])}
+  R(l+2,top-1,n-4,1,B[3]);R(l+2,top,n-4,1,B[0]);
+  for(let i=0,y=top+5;y<t3-4;i++,y+=7){const a=l+5+[1,12,5,15,8,2,17][i%7];R(a,y,1,4,B[2]);R(a+1,y+3,1,3,B[2])}
+  // the holes
+  const hole=(cx,cy,a,b)=>{ov(cx,cy,a+1,b+1,B[3]);ov(cx,cy,a,b,(i,j,e)=>i>a*.45?B[2]:H)};hole(x+5,top+10,5,7);
+  { const cx=x-7,cy=t3-8;ov(cx,cy,6,9,B[3]);ov(cx,cy,5,8,(i,j)=>i<-2?B[2]:H);}
+  // the foot
+  ov(x,t3+3,26,4,B[3]);ov(x,t3+2,25,3,(i,j,e)=>j<0?B[0]:B[1]);R(l+1,t3,n-2,1,B[2]);
+  pix(['...ff....','..ffff...','.fffff.f.','.fffffff.','fffffffff','fffffffgf','ffffffffg','gffffffgg','.ggffggg.'],{f:'#f6efdf',g:'#d9ccb4'},x-14,t3-7);
+  // the leaves on its sides
+  leaf(x+19,t2-12>top+20?t2-14:top+17,8,1,5);leaf(x-19,t2+12,9,-1,5);
+  leaf(x+4,t2,18,1);
+ }},
  box:{name:'Cardboard castle',cost:120,f(K,x,t1,t2,t3){const{R}=K,C=['#dcb98a','#c29a68','#a9824f','#7d5c38'];const bx=(a,y,n,h)=>{R(a,y,n,h,C[1]);R(a,y,n,1,C[0]);R(a,y,1,h,C[0]);R(a+n-3,y+1,3,h-1,C[2]);R(a,y+h-1,n,1,C[3]);R(a+(n>>1)-2,y,4,h-1,'#d9c79c');R(a+(n>>1)+1,y,1,h-1,'#bfa878')};
    bx(x-27,t3,54,8);bx(x-20,t2+1,44,t3-t2-1);bx(x-17,t1+1,30,t2-t1-1);
    for(const[a,y,n]of[[x-20,t1-1,34],[x-24,t2-1,52]]){R(a,y,n,3,C[1]);R(a,y,n,1,C[0]);R(a,y+3,n,1,C[3])}
