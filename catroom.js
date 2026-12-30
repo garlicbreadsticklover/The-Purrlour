@@ -302,6 +302,16 @@ const CatRoom = (() => {
   }
 
   /* ---------- the room ---------- */
+  // the owner's own drawing: one round back, two pink cushions, chunky arms that lean out a little, three cream pillows
+  function ownCouch(R, C, x, y, n, foot) {
+    const top = y - 23, l = x + 3, r = x + n - 3, low = y + Math.round((foot - y) * .42), mid = x + (n >> 1);
+    R(l + 2, top, r - l - 4, 1, C.edge); R(l + 1, top + 1, r - l - 2, 1, C.main); R(l, top + 2, r - l, y - top, C.main); R(l + 2, top + 1, r - l - 4, 1, C.lit); R(l, top + 2, 1, y - top, C.edge); R(r - 1, top + 2, 1, y - top, C.edge); R(l + 1, top + 1, 1, 1, C.edge); R(r - 2, top + 1, 1, 1, C.edge);
+    for (let i = l + 3; i < r - 3; i++) for (let j = top + 3; j < y - 1; j++) if ((i * 7 + j * 13) % 31 === 0) R(i, j, 1, 1, C.lit); // a little fluff
+    R(l, y - 1, r - l, 1, C.edge); R(l, y, r - l, low - y, C.seat); R(l, y, r - l, 1, C.seatLit); R(l, low - 1, r - l, 1, C.seatLow); R(mid, y, 1, low - y, C.edge); R(l, low, r - l, 1, C.edge); R(l, low + 1, r - l, foot - low - 1, C.main); R(l, foot - 1, r - l, 1, C.edge);
+    const pad = (a, b, p) => p.forEach((t, j) => [...t].forEach((s, i) => s !== '.' && R(a + i, b + j, 1, 1, C[s])));
+    pad(x + Math.round(n * .22), y - 14, C.square); pad(r - 20, y - 15, C.tilted); pad(r - 29, y - 12, C.round);
+    for (const s of [0, 1]) { const a = s ? x + n - 8 : x - 2, t = y - 9, m = Math.round((t + foot) / 2); R(a + 1, t, 8, 1, C.edge); for (let j = t + 1; j < foot + 1; j++) { const o = j > m ? (s ? 1 : -1) : 0; R(a + o, j, 10, 1, C.main); R(a + o, j, 1, 1, C.edge); R(a + o + 9, j, 1, 1, C.edge); } R(a + 2, t + 1, 6, 1, C.lit); R(a + 1 + (s ? 1 : -1), foot + 1, 8, 1, C.edge); }
+  }
   let w = 0, h = 0, u = 2, wall = null, Y = {}, spots = {}; // w x h in art pixels; u: screen size of one art pixel
   const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
   const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dith = (x, y) => BAY[(y & 3) * 4 + (x & 3)] / 16;
@@ -333,6 +343,7 @@ const CatRoom = (() => {
     basket: [['...pppp.....', '.ppqppqp.ss.', '..qppqppsrs.', 'nnnnnnnnnnnn', 'nmnmnmnmnmnm', 'mnmnmnmnmnmn', 'nmnmnmnmnmnm', '.mnmnmnmnmn.', '.oooooooooo.'], { p: '#5f7f98', q: '#86a4b4', r: '#d9b478', s: '#b98d56', n: '#a8784e', m: '#7c5439', o: '#4d3428' }]
   };
   const STAND = { shelf1: 'books plant', shelf2: 'clock', shelf3: 'plant jar', shelf4: 'jar books', sill1: 'tea books', sill2: 'plant', sill3: 'lamp', sill4: 'candle plant', sofa1: 'pillow', sofa2: '', sofa3: 'pillow2', floor1: 'basket', floor2: 'pouf', rug1: 'yarn', rug3: 'bowl', rug4: 'mouse' }; // one or two to a place
+  const standing = () => Decor.look('sofa').shape ? { ...STAND, sofa1: '', sofa3: '' } : STAND; // that sofa has its own pillows
   function thing(q, name, x, y) { const [rows, c] = THINGS[name], a = x - (rows[0].length >> 1), b = y - rows.length; rows.forEach((r, j) => [...r].forEach((s, i) => { if (c[s]) { q.fillStyle = c[s]; q.fillRect(a + i, b + j, 1, 1); } })); }
   // The view from the window follows the clock where the player is. Nothing asks for a location: sunrise and sunset are
   // estimated from the date, the time zone's summer time, and which half of the world that points to
@@ -378,7 +389,7 @@ const CatRoom = (() => {
     painted = Math.floor(clock() / 3e5); front = {}; steam = []; live = null; if (here === 'cozy') return cozy(); const r = room(), [c, g] = canvas(w, h); spots = Rooms.spots(r, w, h); const paint = (g, O) => Rooms.paint(r, g, w, h, O, { thing, heavens, blend, canvas, look: slot => Decor.lookIn(r.id, slot) }); ({ bulbs, front, steam, live = null } = paint(g, Season.view(outside(), r.id))); live ||= Season.live(r.id, w, h, paint); wall = c;
   }
   function cozy() { // with whatever has been picked in the shop
-    const O = Season.view(outside()), WALL = Decor.look('wall'), FLOOR = Decor.look('floor'), PICS = Decor.look('pics'), RUG = Decor.look('rug'), DRAPE = Decor.look('drape').c, TREE = Decor.look('tree'), LIGHT = Decor.look('lights'), SOFA = Decor.look('sofa').c; plan(); const [c, q] = canvas(w, h), R = (x, y, a, b, k) => { q.fillStyle = k; q.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); };
+    const O = Season.view(outside()), WALL = Decor.look('wall'), FLOOR = Decor.look('floor'), PICS = Decor.look('pics'), RUG = Decor.look('rug'), DRAPE = Decor.look('drape').c, TREE = Decor.look('tree'), LIGHT = Decor.look('lights'), COUCH = Decor.look('sofa'), SOFA = COUCH.c; plan(); const [c, q] = canvas(w, h), R = (x, y, a, b, k) => { q.fillStyle = k; q.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); };
     const oval = (cx, cy, a, b, f) => { for (let y = -b; y <= b; y++) for (let x = -a; x <= a; x++) { const e = Math.hypot(x / (a + .4), y / (b + .4)); if (e <= 1) R(cx + x, cy + y, 1, 1, f(x, y, e)); } };
     // wall and floor
     for (let y = 0; y < Y.floor; y++) for (let x = 0; x < w; x++) R(x, y, 1, 1, WALL.f(x, y));
@@ -400,10 +411,11 @@ const CatRoom = (() => {
     framed = Y.seat - 30 - py > 13; if (framed) { frame(at(.1), 17, 13, PICS.a); frame(at(.3), 13, 13, PICS.b); }
     // sofa
     const sx = 5, sw = at(.63) - 2, sy = Y.seat, foot = Y.floor + 8; R(sx + 3, foot + 1, sw - 6, 2, FLOOR.dark); R(sx + 5, foot - 2, 3, 4, '#5a3a2a'); R(sx + sw - 8, foot - 2, 3, 4, '#5a3a2a');
+    if (COUCH.shape) ownCouch(R, COUCH.shape, sx, sy, sw, foot); else {
      for (let i = 0; i < 2; i++) { const a = Math.floor((sw - 10) / 2), x = sx + 5 + i * a; R(x + 1, sy - 22, a - 2, 24, SOFA[1]); R(x, sy - 20, a, 22, SOFA[1]); R(x + 2, sy - 22, a - 4, 1, SOFA[0]); R(x + a - 1, sy - 20, 1, 22, SOFA[3]); for (const d of [.3, .7]) R(x + a * d, sy - 13, 1, 2, SOFA[3]); }
     R(sx + 3, sy, sw - 6, foot - sy - 1, SOFA[2]); R(sx + 5, sy - 1, sw - 10, 6, SOFA[1]); R(sx + 5, sy - 1, sw - 10, 1, SOFA[0]); R(sx + 5, sy + 5, sw - 10, 1, SOFA[3]); R(sx + (sw >> 1), sy, 1, 5, SOFA[3]); R(sx + 3, foot - 2, sw - 6, 1, SOFA[3]);
     for (const x of [sx - 1, sx + sw - 7]) { R(x + 1, sy - 9, 6, 1, SOFA[0]); R(x, sy - 8, 8, foot - sy + 6, SOFA[1]); R(x + 7, sy - 7, 1, foot - sy + 5, SOFA[3]); R(x + 1, foot - 2, 6, 1, SOFA[3]); oval(x + 3, sy - 6, 2, 2, (a, b, e) => e > .7 ? SOFA[3] : SOFA[2]); }
-    for (let y = -23; y < -4; y++) for (let x = 0; x < 15; x++) { const k = (x >> 1) % 3 === 0 || ((y + 40) >> 1) % 4 === 0; R(sx + (sw >> 1) - 7 + x, sy + y, 1, 1, x === 0 || x === 14 ? '#a86a54' : k ? '#e8cfa0' : '#d08a68'); } for (let x = 0; x < 15; x += 2) R(sx + (sw >> 1) - 7 + x, sy - 4, 1, 2, '#e8cfa0'); // a knitted throw
+    for (let y = -23; y < -4; y++) for (let x = 0; x < 15; x++) { const k = (x >> 1) % 3 === 0 || ((y + 40) >> 1) % 4 === 0; R(sx + (sw >> 1) - 7 + x, sy + y, 1, 1, x === 0 || x === 14 ? '#a86a54' : k ? '#e8cfa0' : '#d08a68'); } for (let x = 0; x < 15; x += 2) R(sx + (sw >> 1) - 7 + x, sy - 4, 1, 2, '#e8cfa0'); } // a knitted throw
     // cat tree
     if (TREE.shape) { oval(at(.83), Y.t3 + 5, 27, 3, () => FLOOR.dark); Pieces.tree(q, TREE.id, at(.83), Y.t1, Y.t2, Y.t3); } else {
     const T = [spots.tree1, spots.tree2, spots.tree3], tx = at(.83), TC = TREE.c, post = (x, a, b) => { for (let y = a; y < b; y++) R(x, y, 5, 1, y % 3 ? TC[0] : TC[1]); R(x + 4, a, 1, b - a, TC[2]); if (TREE.id === 'ivy') for (let y = a + 3; y < b - 2; y += 5) { const s = Math.floor((y - a) / 5) % 2; R(x + (s ? 3 : -1), y, 3, 2, TREE.grow[y % 3]); R(x + (s ? 2 : 1), y + 2, 2, 1, TREE.grow[1]); } }; oval(tx, Y.t3 + 4, 21, 3, () => FLOOR.dark);
@@ -460,7 +472,7 @@ const CatRoom = (() => {
     if (!calm) for (let i = 0; i < 9; i++) { const k = (t * .035 * (1 + i % 3 * .3) + hash(i, 5)) % 1; q.globalAlpha = .3 * Math.sin(k * Math.PI); q.fillStyle = room().dust || '#ffe0a8'; q.fillRect(Math.round(hash(i, 6) * w + Math.sin(t * .4 + i) * 5), Math.round(h * (.9 - k * .6)), 1, 1); } q.globalAlpha = 1; // warm dust
     if (!calm) for (const [X, y0] of steam) for (let i = 0; i < 5; i++) { const k = (t * .22 + i / 5) % 1; q.globalAlpha = .5 * Math.sin(k * Math.PI); q.fillStyle = '#ece0cc'; q.fillRect(X + Math.round(Math.sin(k * 7 + X) * 1.6), y0 - Math.round(k * 15), 1, 2); } q.globalAlpha = 1;
     if (here === 'cozy') { const x = spots.tree1.x + 12, y = Y.t1 + 4, n = calm ? 0 : Math.round(Math.sin(t * 1.3) * 1.4 + Roam.sway()); q.fillStyle = '#8f6c44'; q.fillRect(x, y, 1, 5); q.fillRect(x + (n >> 1), y + 5, 1, 4); q.fillStyle = '#e0a04c'; q.fillRect(x - 1 + n, y + 9, 3, 3); q.fillStyle = '#c0685c'; q.fillRect(x - 1 + n, y + 11, 3, 1); } // a toy on a string
-    for (const [n, k] of Object.entries(room().stand || STAND)) if (k && !room().cats.some(c => seat(c) === n && met(c))) more.push([spots[n].z + spots[n].y / 1000, () => k.split(' ').forEach((v, i, all) => thing(q, v, spots[n].x + (all.length > 1 ? i * 13 - 6 : 0), spots[n].y + (n[0] === 'r' ? 2 : 0)))]);
+    for (const [n, k] of Object.entries(room().stand || standing())) if (k && !room().cats.some(c => seat(c) === n && met(c))) more.push([spots[n].z + spots[n].y / 1000, () => k.split(' ').forEach((v, i, all) => thing(q, v, spots[n].x + (all.length > 1 ? i * 13 - 6 : 0), spots[n].y + (n[0] === 'r' ? 2 : 0)))]);
     more.push(...Present.props(t, calm), ...Visits.props(t), ...Roam.props(), ...Toys.props(), ...Pieces.props(t), ...Season.props(t)); more.sort((a, b) => a[0] - b[0]); const upTo = z => { while (more.length && more[0][0] <= z) more.shift()[1](q); }; // things, toys and cats are drawn from the back to the front
     Arrange.under(q);
     for (const [z, c] of folk().map(c => { const s = Roam.at(c) || where(c); return [s.f ? s.z : s.z + s.y / 1000, c]; }).sort((a, b) => a[0] - b[0])) { upTo(z);
@@ -596,7 +608,7 @@ const CatRoom = (() => {
     const draw = now => as2(() => { const t = calm ? 0 : now / 1000, more = []; q = g; q.globalAlpha = 1; q.drawImage(wall, 0, 0); live?.(q, t); boxes = [];
       bulbs.forEach(([x, y, k], i) => { q.fillStyle = k; q.globalAlpha = calm ? .16 : .11 + .08 * Math.sin(t * 1.1 + i * 1.9); q.fillRect(x - 3, y - 3, 7, 7); q.fillRect(x - 5, y - 1, 11, 3); q.fillRect(x - 1, y - 5, 3, 11); }); q.globalAlpha = 1;
       const deep = y => Math.max(0, ...Object.values(spots).filter(s => s.y <= y).map(s => s.z)) + y / 1000, sits = c => { try { return seat(c); } catch { return c.at; } }, full = new Set(all.map(sits));
-      for (const [n, k] of Object.entries(r.stand || STAND)) if (k && spots[n] && !full.has(n)) more.push([spots[n].z + spots[n].y / 1000, () => k.split(' ').forEach((v, i, L) => thing(q, v, spots[n].x + (L.length > 1 ? i * 13 - 6 : 0), spots[n].y + (n[0] === 'r' ? 2 : 0)))]);
+      for (const [n, k] of Object.entries(r.stand || standing())) if (k && spots[n] && !full.has(n)) more.push([spots[n].z + spots[n].y / 1000, () => k.split(' ').forEach((v, i, L) => thing(q, v, spots[n].x + (L.length > 1 ? i * 13 - 6 : 0), spots[n].y + (n[0] === 'r' ? 2 : 0)))]);
       for (const [n, [a, b]] of Object.entries(d.home.put[id] || {})) { const p = Pieces.find(n), x = Math.round(Math.max((p.w >> 1) + 1, Math.min(w - (p.w >> 1) - 1, a * w))), y = Math.round(Math.max(p.h + 2, Math.min(h - 3, b * h))); more.push([p.wall ? -9 + y / 1000 : deep(y) - .0005, () => Pieces.draw(q, n, x, y, t)]); }
       for (const c of all) { const n = sits(c), s = spots[n]; if (!s) continue; more.push([s.z + s.y / 1000, () => { const f = calm ? as(c) : moment(c, t), a = (now - (glad[c.id] || -1e5)) / 1000, happy = a < 1.5; if (happy) f.eyes = 'happy'; const e = edges(c, f), x = home(c), y = Math.round(s.y) - F - 1, up = happy && !calm && a < .42 ? Math.round(Math.sin(a / .42 * Math.PI) * 6) : 0;
         if (id === 'cozy' ? s.z > 3 || n[0] === 'c' : s.sh) { q.globalAlpha = .28; q.fillStyle = '#1c1014'; q.fillRect(x + e.x + 1, s.y - 1, e.w - 2, 2); q.globalAlpha = 1; } q.drawImage(pic(c, f), x, y - up); if (front[n]) q.drawImage(...front[n]); if (happy) stamp(heart, x + e.x + (e.w >> 1) - 3, Math.max(0, y + e.y - 5 - Math.round(calm ? 0 : a * 5)), '#ff8fab', Math.min(1, (1.5 - a) * 2)); boxes.push([c, x + e.x, y + e.y, e.w, e.h]); }]); }

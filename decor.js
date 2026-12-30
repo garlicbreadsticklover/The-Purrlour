@@ -3,6 +3,7 @@ const Decor = (() => {
 /* ---------- things for the room: first in each list is what the room starts with ---------- */
 const mod = (a, b) => (a % b + b) % b, hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 const at = (rows, x, y) => rows[y]?.[x] || '.'; // one dot of a little picture
+const STEP = ['..11.11..', '..11.11..', '11.....11', '11.111.11', '..11111..', '.1111111.', '.1111111.', '..11.11..']; // four toes and a big soft pad
 const PAW = ['.1.1.', '1.1.1', '.....', '.111.', '11111', '.1.1.'], BUD = ['.11.', '1221', '.11.', '.3..', '33..'], FISH = ['...111...', '1.111111.', '111111121', '1.111111.', '...111...'];
 const BLOOM=['.1.1.','11211','.121.','11211','.1.1.'],LEAF=['..1..','1.1.1','11211','.121.','..2..'],FLAKE=['..1..','1.1.1','.111.','1.1.1','..1..'],CAP=['.111.','12111','11121','.333.','.333.'];
 const HEARTS = ['.....1.1.....11','......1......11','.............11','..1.......1..11','.1.1..1..1.1.11','..1..1.1..1..11','......1......11','.............11','.............11','.............11','.............11','....11.11....11','...1..1..1...11','...1.....1...11','...1.....1...11','....1...1....11','.....1.1.....11','......1......11','.............11','.............11','.............11','..1.......1..11','.1.1.....1.1.11','..1...1...1..11']; // the user's own drawing: hearts, small flowers and stripes, 15 by 24 dots
@@ -15,7 +16,7 @@ const ROOM = {
     { id: 'rose', name: 'Rosebuds', cost: 60, f: print(BUD, { 1: '#c98a8c', 2: '#e2b49c', 3: '#7d8a62' }, () => '#7a5660', 16, 14), sh: '#573c48' },
     { id: 'stripe', name: 'Blue stripes', cost: 50, f: x => x % 16 === 0 || x % 16 === 8 ? '#8294a4' : x % 16 < 8 ? '#5b6f86' : '#4d6078', sh: '#36465a' },
     { id: 'check', name: 'Honey check', cost: 70, f: (x, y) => { const a = mod(x + y, 16) < 8, b = mod(x - y, 16) < 8; return a && b ? '#b8945c' : a || b ? '#a5824f' : '#917144'; }, sh: '#6b5232' },
-    { id: 'paw', name: 'Paw prints', cost: 80, f: print(PAW, { 1: '#c4906e' }, () => '#a06f56', 18, 13), sh: '#74503e' },
+    { id: 'paw', name: 'Paw prints', cost: 80, f: print(STEP, { 1: '#cb9a78' }, () => '#a06f56', 20, 14), sh: '#74503e' },
     { id: 'cabin', name: 'Log cabin', cost: 100, f: (x, y) => { const e = mod(y, 11), b = Math.floor(y / 11), k = mod(x + b * 37, 53); return e === 10 ? '#4a3226' : e === 0 ? '#9a7050' : e > 7 ? '#694a36' : Math.hypot(k - 9, (e - 4) * 1.6) < 3 ? '#63442f' : hash(x >> 3, y) > .8 ? '#7b5840' : '#845f45'; }, sh: '#4a3226' },
     { id: 'stars', name: 'Starry night', cost: 120, f: (x, y) => { const u = Math.floor(x / 16), v = Math.floor(y / 15), a = mod(x, 16) - 3 - Math.floor(hash(u, v) * 9), b = mod(y, 15) - 3 - Math.floor(hash(v, u + 9) * 8), d = Math.abs(a) + Math.abs(b); return hash(u + 3, v) > .45 ? d < 2 ? '#d8c284' : '#353b62' : d === 0 ? '#9aa0cc' : '#353b62'; }, sh: '#23284a' },
     {id: 'bloom', name: 'Blossoms', cost: 90, f:print(BLOOM,{1:'#d8a0a8',2:'#ecd0a0'},(x,y)=>'#8c6a78',17,13),sh:'#664a5a'},
@@ -39,6 +40,11 @@ const ROOM = {
     { id: 'cats', name: 'Cat portraits', cost: 80, a: ['tttttttttttt.', 'tottottkttktt', 'tooootkkkkktt', 'tekoetkykyktt', 'tooootkkkkktt', 'tttoottkkkttt', 'ttooootkkkkkt', 'tooooookkkkkk', 'tooooookkkkkk'], b: ['ppppppppp', 'pwpppppwp', 'pwwpppwwp', 'pwwwwwwwp', 'pwkwwwkwp', 'pwwwrwwwp', 'pwwwwwwwp', 'ppwwwwwpp', 'ppppppppp'], c: { t: '#8fae9c', o: '#e0964e', k: '#3f3a4c', y: '#f0cc6c', e: '#4a302c', p: '#c08c94', w: '#f0e2cc', r: '#d87c80' }, wood: ['#94702e', '#ecc870'] }] },
   sofa: { name: 'Sofa', all: [ // light edge, main, low, dark
     { id: 'teal', name: 'Teal', c: ['#8ab0a8', '#5f8a88', '#4e7678', '#3a5a60'] }, { id: 'rose', name: 'Rose', cost: 90, c: ['#d8a0a0', '#b06c78', '#965866', '#6e3f4e'] }, { id: 'mustard', name: 'Mustard', cost: 90, c: ['#e4c07c', '#bd8f45', '#a07638', '#75552a'] },
+    { id: 'raspberry', name: 'Raspberry', cost: 100, c: ['#e58fb8', '#92285a', '#7a1f4a', '#561633'], shape: { // the owner's own drawing, see ownCouch in catroom.js
+      main: '#8e2256', edge: '#5e153a', lit: '#a5346a', seat: '#e88fb9', seatLit: '#f4aece', seatLow: '#cf729f', a: '#cdb57c', b: '#f0e2b2', d: '#fbf2cf',
+      square: ['a..........a', 'aaaaaaaaaaaa', '.abddddddba.', '.abdbbbbbba.', '.abdbbbbbba.', '.abdbbbbbba.', '.abdbbbbbba.', '.abdbbbbbba.', '.abdbbbbbba.', '.abbbbbbbba.', 'abbbbbbbbbba', 'aaaaaaaaaaaa'],
+      tilted: ['.aaaa.......', 'abddbaaa...a', 'abdbbbbbaaaa', 'abdbbbbbbbba', 'abdbbbbbbbba', 'abdbbbbbbbba', 'abdbbbbbbbba', 'abdbbbbbbbba', 'abdbbbbbbbba', 'abdbbbbbbba.', 'abdbbbbbbba.', 'abbbbbbbbba.', 'abbbbbbbbba.', 'aaaaaaaaaaa.'],
+      round: ['...aaaaa...', '.aabbbbbaa.', '.abddbbbba.', 'abddbbbbbba', 'abdbbbbbbba', 'abdbbbbbbba', 'abbbbbbbbba', 'abbbbbbbbba', '.abbbbbbba.', '.aabbbbbaa.', '...aaaaa...'] } },
     { id: 'moss', name: 'Moss', cost: 90, c: ['#a4b47c', '#76895a', '#62744a', '#455334'] }, { id: 'navy', name: 'Navy', cost: 100, c: ['#7c94b8', '#506890', '#42577c', '#2e3e5c'] }, { id: 'plum', name: 'Plum', cost: 100, c: ['#a68ebc', '#786092', '#644e7c', '#46365c'] }, { id: 'cocoa', name: 'Cocoa', cost: 120, c: ['#b08c70', '#7e5a46', '#6a4a3a', '#48312a'] },
     {id: 'rust', name: 'Pumpkin', cost: 100, c:['#dca070','#b06a44','#965638','#6a3a2a']},
     {id: 'pine', name: 'Pine', cost: 100, c:['#7ea088','#4c7058','#3f6049','#2b4636']}] },
@@ -138,7 +144,7 @@ function thumb(slot, o, w = slot === 'wear' ? 22 : 34, h = slot === 'wear' ? 17 
   if (slot === 'wall' || slot === 'floor') fill(o.f);
   else { const n = slot === 'wear' ? null : 1; if (n) fill(() => '#2b3350'); }
   if (slot === 'rug') oval(w >> 1, h >> 1, 15, 9, (x, y, e) => o.f(['braid', 'daisy', 'bloom', 'cap'].includes(o.id) ? x * 3 : o.id === 'moon' ? x * 2 + 26 : x, y, e));
-  if (slot === 'sofa') { sofa(o.c, 4, 7, 26); }
+  if (slot === 'sofa') { if (o.shape) { const C = o.shape; R(5, 6, 24, 9, C.main); R(6, 5, 22, 1, C.lit); R(5, 14, 24, 1, C.edge); R(5, 15, 24, 3, C.seat); R(17, 15, 1, 3, C.edge); R(5, 18, 24, 3, C.main); for (const x of [3, 27]) { R(x, 12, 4, 10, C.main); R(x, 11, 4, 1, C.lit); R(x === 3 ? 6 : 27, 12, 1, 10, C.edge); } for (const [x, a] of [[8, 4], [22, 4]]) { R(x, 10, a, 4, C.b); R(x, 13, a, 1, C.a); } R(20, 11, 3, 3, C.d); } else sofa(o.c, 4, 7, 26); }
   if (slot === 'drape') { R(5, 4, 24, 18, '#84aabc'); for (const s of [0, 1]) for (let i = 0; i < 8; i++) R(s ? 29 - i : 4 + i, 3, 1, 20, i === 7 ? o.c[4] : o.c[(i * 3 >> 1) % 4]); R(4, 15, 8, 1, o.c[5]); R(22, 15, 8, 1, o.c[5]); R(2, 2, 30, 1, '#c89a5c'); }
   if (slot === 'lights') for (let i = 0; i < 4; i++) { const x = 4 + i * 8, y = 7 + (i % 3 ? 3 : 0); R(x - 2, y - 2, 8, 1, '#5a6a58'); dots(o.shape, { 1: o.c[i % o.c.length] }, x - 1, y); dots(o.shape, { 1: o.c[(i + 2) % o.c.length] }, x - 1, y + 9); }
   if (slot === 'pics') { for (const [p, x, a, b] of [[o.a, 1, 17, 13], [o.b, 20, 13, 13]]) { R(x, 6, a, b, o.wood[0]); R(x, 6, a, 1, o.wood[1]); R(x + 1, 7, a - 2, b - 2, '#e2d2ac'); dots(p.map(r => r.slice(0, a - 4)), o.c, x + 2, 8); } }
