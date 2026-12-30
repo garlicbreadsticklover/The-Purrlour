@@ -29,7 +29,7 @@ const kit=(q)=>{const R=(x,y,a,b,k)=>{if(a<=0||b<=0)return;q.fillStyle=k;q.fillR
  const board=(cx,y,n,[hi,m,lo,dk],h=5)=>{const x=cx-(n>>1);R(x+1,y-1,n-2,1,hi);R(x,y,n,h-1,m);R(x,y+h-2,n,1,lo);R(x+1,y+h-1,n-2,1,dk)};
  return{R,ov,ball,pix,post,rope,board,q}};
 const T={
- // the owner's own drawing: a hollow trunk with two holes, leaves to sit on, two pale branches, and somebody fluffy in the bottom hole
+ // the owner's own drawing: a hollow trunk with two holes, leaves to sit on, two pale branches, and a fluffy rug in the bottom hole
  trunk:{name:'Hollow tree',cost:250,f(K,x,t1,t2,t3){const{R,ov,pix}=K,B=['#83614c','#684a39','#553a2d','#3b271d'],H='#40291f',G=['#a2cfa9','#7dae8a','#649474','#456f57'],W=['#f3e8cf','#e2d3b2','#bd9a6c','#94683f'];
   const top=t1+17,l=x-14,n=28;
   // a fat leaf: rounded, with a light top and a dark line below. b: the bit of wood that holds it, to the left or the right
@@ -50,7 +50,8 @@ const T={
   { const cx=x-7,cy=t3-8;ov(cx,cy,6,9,B[3]);ov(cx,cy,5,8,(i,j)=>i<-2?B[2]:H);}
   // the foot
   ov(x,t3+3,26,4,B[3]);ov(x,t3+2,25,3,(i,j,e)=>j<0?B[0]:B[1]);R(l+1,t3,n-2,1,B[2]);
-  pix(['...ff....','..ffff...','.fffff.f.','.fffffff.','fffffffff','fffffffgf','ffffffffg','gffffffgg','.ggffggg.'],{f:'#f6efdf',g:'#d9ccb4'},x-14,t3-7);
+  // a shaggy rug that comes out of the bottom hole and lies over the foot
+  pix(['......hhhh..........','.....hffffh.........','.....fffgff.........','....hfgfffff........','....ffffffgf........','....fgffffff........','...hffffgffff.......','..hffgfffffffhhhh...','.hfffffffgfffffffhh.','hffgfffffffffgffffff','ffffffgfffffffffgffg','gfffffffffgfffffffg.','.gfgffgfffffgffgfg..','..g.gg.gfgfg.gg.g...'],{h:'#fffaf0',f:'#f3ead8',g:'#d6c7ac'},x-14,t3-8);
   // the leaves on its sides
   leaf(x+19,t2-12>top+20?t2-14:top+17,8,1,5);leaf(x-19,t2+12,9,-1,5);
   leaf(x+4,t2,18,1);
