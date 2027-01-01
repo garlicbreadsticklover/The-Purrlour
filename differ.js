@@ -228,7 +228,7 @@ const Differ = (() => {
   for (const f of window.PLACES || []) { const { kinds = {}, scenes = [], sided = [], plural = [] } = f(PENS); Object.assign(KIND, kinds); SCENES.push(...scenes); SIDED.push(...sided); MANYOF.push(...plural); }
 
   /* ---------- a round ---------- */
-  const ALL = K.all, byId = id => ALL.find(c => c.id === id); let st, seen = [], all = [], lv = null, marks, sc, el, pair, views, foot, purse, places = {}; // places: where each difference is, in art pixels
+  const ALL = K.all.filter(c => c.own !== 'capy'), byId = id => ALL.find(c => c.id === id); let st, seen = [], all = [], lv = null, marks, sc, el, pair, views, foot, purse, places = {}; // places: where each difference is, in art pixels
   let own = null; // while today's puzzle is open: your own rounds, to be put back
   const keep = () => { if (own) return Todays.put('differ', st); all[lv ?? 0] = st; Bay.store('differ', { lv, all, seen }); }, // each level keeps its own round
      sceneOf = d => d.s ? SCENES.find(s => s.name === d.s) : SCENES[d.n % FIRST], // rounds from before there were more rooms only have their number

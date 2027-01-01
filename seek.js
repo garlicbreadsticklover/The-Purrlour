@@ -204,7 +204,7 @@ const Seek = (() => {
   for (const f of window.HIDEOUTS || []) { const { scenes = [], lookalikes = {} } = f(PENS); Object.assign(FAKE, lookalikes); SCENES.push(...scenes); }
 
   /* ---------- a round ---------- */
-  const ALL = CatRoom.kit.all, byId = id => ALL.find(c => c.id === id); let st, seen = [], all = [], lv = null, marks, places = {}, el, view, slots, foot, purse, busy = 0; // places: where each cat can be seen, in art pixels
+  const ALL = CatRoom.kit.all.filter(c => c.own !== 'capy'), byId = id => ALL.find(c => c.id === id); let st, seen = [], all = [], lv = null, marks, places = {}, el, view, slots, foot, purse, busy = 0; // places: where each cat can be seen, in art pixels
   let own = null; // while today's puzzle is open: your own rounds, to be put back
   const keep = () => { if (own) return Todays.put('seek', st); all[lv ?? 0] = st; Bay.store('seek', { lv, all, seen }); }; // each level keeps its own round
   const mix = (L, r) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };

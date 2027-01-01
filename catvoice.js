@@ -14,7 +14,7 @@ const CatVoice = (() => {
     poppy: { f: 650, l: 1.1, say: ['yawn', 'trill', 'meow'], idle: ['yawn', 'mrrp'] }, truffle: { f: 390, m: .8, l: 1.25, say: ['meow', 'grumble', 'mrrp'], idle: ['grumble', 'sigh'] },
     suki: { f: 610, l: 1.3, air: .16, say: ['chat', 'ask', 'chat', 'meow'], idle: ['ask', 'chat'] }, luna: { f: 570, air: .22, l: 1.1, say: ['trill', 'mew', 'meow'], idle: ['mew', 'trill'] },
     comet: { f: 800, m: 1.1, l: .85, say: ['trill', 'chatter', 'chirp'], idle: ['chirp', 'chatter'] }, duke: { f: 365, m: .78, l: 1.3, say: ['meow', 'mrrp', 'grumble'], idle: ['grumble', 'mrrp'] },
-    oatmeal: { f: 650, m: 1.02, air: .22, say: ['mew', 'mrrp', 'sigh'], idle: ['mew', 'breath'] }, waffles: { f: 560, say: ['mrrp', 'meow', 'trill'], idle: ['sigh', 'mrrp'] },
+    romaine: { f: 520, say: ['mrrp', 'sigh'], idle: ['sigh', 'breath'] }, oatmeal: { f: 650, m: 1.02, air: .22, say: ['mew', 'mrrp', 'sigh'], idle: ['mew', 'breath'] }, waffles: { f: 560, say: ['mrrp', 'meow', 'trill'], idle: ['sigh', 'mrrp'] },
     // upstairs loft
     maple: { f: 525, m: .94, l: 1.1, air: .16, say: ['mrrp', 'sigh', 'meow'], idle: ['sigh', 'yawn'] }, ash: { f: 635, air: .14, say: ['mew', 'meow', 'trill'], idle: ['mew', 'breath'] },
     willow: { f: 590, m: 1.02, air: .26, say: ['breath', 'sigh', 'mew'], idle: ['breath'] }, pip: { f: 860, m: 1.14, l: .9, say: ['ask', 'chat', 'chirp'], idle: ['ask', 'chirp'] },

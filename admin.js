@@ -36,7 +36,7 @@ const Admin = (() => {
   const give = (d, key, on) => { if (on) d.home.own[key] = 1; else delete d.home.own[key]; };
   const paced = r => r.cats.filter(c => !c.own), here = r => paced(r).filter(CatRoom.knows).length; // without the two gifts, who come along by themselves
   function cats(d, r, n) { // the first n cats of a room live there
-    n = Math.max(0, Math.min(paced(r).length, n)); const path = n ? r.stops[n - 1] : 0; if (r.key) d.cats.rooms[r.id] = path; else d.cats.path = path; r.cats.forEach((c, i) => { if (c.own ? n > 2 : i < n) { if (!d.cats.met[c.id]) { const k = Kin.coming(c); d.cats.kind ||= {}; if (k === (c.own || 'cat')) delete d.cats.kind[c.id]; else d.cats.kind[c.id] = k; } d.cats.met[c.id] ||= { d: new Date().toLocaleDateString('en-CA'), n: 1 }; } else { delete d.cats.met[c.id]; delete d.home.wear[c.id]; } });
+    n = Math.max(0, Math.min(paced(r).length, n)); const path = n ? r.stops[n - 1] : 0; if (r.key) d.cats.rooms[r.id] = path; else d.cats.path = path; r.cats.forEach((c, i) => { if (c.own ? n > (r.key ? 0 : 2) : i < n) { if (!d.cats.met[c.id]) { const k = Kin.coming(c); d.cats.kind ||= {}; if (k === (c.own || 'cat')) delete d.cats.kind[c.id]; else d.cats.kind[c.id] = k; } d.cats.met[c.id] ||= { d: new Date().toLocaleDateString('en-CA'), n: 1 }; } else { delete d.cats.met[c.id]; delete d.home.wear[c.id]; } });
   }
   const house = (d, r, on) => { if (!r.key) return; give(d, r.key, on); cats(d, r, 0); };
   function stock(d, g, n) { if (g.id === 'nip') d.home.nip = Math.max(0, n); else if (g.once) give(d, 'toy.' + g.id, n > 0); else d.home.bag[g.id] = Math.max(0, n); }
